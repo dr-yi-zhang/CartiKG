@@ -1,0 +1,11 @@
+question_id,question,query_type,difficulty,relevance_prompt
+Q01,What drugs target MMP13 for osteoarthritis treatment?,drug_repurposing,easy,Should identify drugs with evidence of MMP13 targeting and OA relevance. Kartogenin downregulates MMP13. Doxycycline is a known MMP inhibitor tested in OA trials.
+Q02,Which genes are associated with cartilage matrix degradation in OA?,target_discovery,easy,"Should identify key matrix-degrading enzymes (MMP13, ADAMTS4/5) and matrix components (COL2A1, ACAN) involved in OA cartilage degradation."
+Q03,What is the role of SOX9 in osteoarthritis?,mechanism_explanation,easy,"Should describe SOX9 as master chondrogenic TF regulating COL2A1 and ACAN, with relevance to cartilage maintenance in OA."
+Q04,Find druggable targets in OA that have no known drugs.,druggable_gap,medium,"Should identify genes associated with OA that lack drug-target edges, spanning multiple biological processes. FERMT2 is the HGNC symbol for Kindlin-2."
+Q05,Which signaling pathways connect drugs to OA disease genes?,pathway_analysis,medium,"Should identify pathways that bridge drug targets and OA-associated genes (ECM organization, collagen degradation, senescence pathways)."
+Q06,How does mTOR signaling relate to osteoarthritis and what drugs target this pathway?,mechanism_explanation,medium,"Should explain mTOR hyperactivation in OA chondrocytes, its role in suppressing autophagy, and rapamycin as a candidate therapeutic."
+Q07,What drugs could simultaneously address cartilage matrix synthesis and senescence in OA?,drug_repurposing,hard,Should identify drugs targeting both ECM anabolism and senescence/SASP pathways. Isoginkgetin and Kartogenin are key candidates.
+Q08,Which OA-associated genes in the WNT pathway lack known drugs?,druggable_gap,medium,Should identify WNT pathway genes associated with OA that lack drug-target edges.
+Q09,What evidence supports IL-1beta as a therapeutic target in OA?,mechanism_explanation,medium,"Should describe IL-1beta's role in activating NF-kB, upregulating MMPs, and suppressing SOX9-mediated matrix synthesis. Should mention Anakinra/IL-1RA."
+Q10,Which FDA-approved drugs show evidence for OA repurposing?,drug_repurposing,hard,"Should identify FDA-approved drugs with OA-relevant evidence paths, including rapamycin (mTOR), dasatinib (senolytic), and doxycycline (MMP inhibitor)."

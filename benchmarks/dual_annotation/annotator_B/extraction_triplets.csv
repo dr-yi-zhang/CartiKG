@@ -1,0 +1,60 @@
+record_id,subject_name,subject_type,relation,object_name,object_type,evidence_span,certainty,notes
+BENCH-TEST-01,Doxycycline,Drug,TREATS,osteoarthritis,Disease,"A 30-month randomized placebo-controlled trial in obese women with knee OA showed that doxycycline 100mg/day significantly reduced joint space narrowing.",high,knee OA trial evidence
+BENCH-TEST-01,Doxycycline,Drug,INHIBITS,MMP1,Gene,"Doxycycline inhibits MMP1, MMP3, and MMP13 activity through chelation of zinc ions at the catalytic site.",high,
+BENCH-TEST-01,Doxycycline,Drug,INHIBITS,MMP3,Gene,"Doxycycline inhibits MMP1, MMP3, and MMP13 activity through chelation of zinc ions at the catalytic site.",high,
+BENCH-TEST-01,Doxycycline,Drug,INHIBITS,MMP13,Gene,"Doxycycline inhibits MMP1, MMP3, and MMP13 activity through chelation of zinc ions at the catalytic site.",high,
+BENCH-TEST-02,Sprifermin,Drug,TREATS,knee osteoarthritis,Disease,"In a phase 2 dose-finding trial, intra-articular Sprifermin 100mcg every 6 months significantly increased femorotibial cartilage thickness measured by quantitative MRI at 2 years compared to placebo.",high,disease-modifying structural endpoint
+BENCH-TEST-02,FGF18,Gene,ACTIVATES,FGFR3,Gene,"FGF18 signals through FGFR3 to activate SOX9-mediated transcription of COL2A1 and ACAN.",high,
+BENCH-TEST-02,FGF18,Gene,ACTIVATES,SOX9,Gene,"FGF18 signals through FGFR3 to activate SOX9-mediated transcription of COL2A1 and ACAN.",medium,activation is mediated by FGFR3 signaling
+BENCH-TEST-02,SOX9,Gene,UPREGULATES,COL2A1,Gene,"FGF18 signals through FGFR3 to activate SOX9-mediated transcription of COL2A1 and ACAN.",high,
+BENCH-TEST-02,SOX9,Gene,UPREGULATES,ACAN,Gene,"FGF18 signals through FGFR3 to activate SOX9-mediated transcription of COL2A1 and ACAN.",high,
+BENCH-TEST-03,cellular senescence,GO_Term,ASSOCIATED_WITH,osteoarthritis,Disease,"Cellular senescence contributes to OA pathogenesis through the senescence-associated secretory phenotype (SASP), which includes MMPs and inflammatory cytokines.",high,
+BENCH-TEST-03,Dasatinib,Drug,TREATS,osteoarthritis,Disease,"Senolytic treatment reduced SASP markers including IL6, MMP13, and ADAMTS5, and improved cartilage histological scores.",medium,combination senolytic evidence in aged mice
+BENCH-TEST-03,Quercetin,Drug,TREATS,osteoarthritis,Disease,"Senolytic treatment reduced SASP markers including IL6, MMP13, and ADAMTS5, and improved cartilage histological scores.",medium,combination senolytic evidence in aged mice
+BENCH-TEST-03,senolytic treatment,Drug,DOWNREGULATES,IL6,Gene,"Senolytic treatment reduced SASP markers including IL6, MMP13, and ADAMTS5, and improved cartilage histological scores.",high,
+BENCH-TEST-03,senolytic treatment,Drug,DOWNREGULATES,MMP13,Gene,"Senolytic treatment reduced SASP markers including IL6, MMP13, and ADAMTS5, and improved cartilage histological scores.",high,
+BENCH-TEST-03,senolytic treatment,Drug,DOWNREGULATES,ADAMTS5,Gene,"Senolytic treatment reduced SASP markers including IL6, MMP13, and ADAMTS5, and improved cartilage histological scores.",high,
+BENCH-TEST-03,TP53,Gene,ASSOCIATED_WITH,chondrocyte senescence,GO_Term,"TP53/p53 and CDKN2A/p16 are key regulators of chondrocyte senescence.",high,
+BENCH-TEST-03,CDKN2A,Gene,ASSOCIATED_WITH,chondrocyte senescence,GO_Term,"TP53/p53 and CDKN2A/p16 are key regulators of chondrocyte senescence.",high,
+BENCH-TEST-04,COMP,Gene,EXPRESSED_IN,articular cartilage,CellType,"Cartilage oligomeric matrix protein (COMP) is a pentameric glycoprotein primarily expressed in articular cartilage.",high,
+BENCH-TEST-04,COMP,Gene,IS_MARKER_OF,osteoarthritis,Disease,"Serum COMP levels are elevated in OA patients and correlate with radiographic disease progression, making COMP a candidate prognostic biomarker.",high,
+BENCH-TEST-04,COMP,Gene,INTERACTS_WITH,type II collagen,Gene,"COMP interacts with type II collagen, type IX collagen, and aggrecan to stabilize the cartilage extracellular matrix.",high,COL2A1 protein product
+BENCH-TEST-04,COMP,Gene,INTERACTS_WITH,type IX collagen,Gene,"COMP interacts with type II collagen, type IX collagen, and aggrecan to stabilize the cartilage extracellular matrix.",high,COL9 collagen family
+BENCH-TEST-04,COMP,Gene,INTERACTS_WITH,aggrecan,Gene,"COMP interacts with type II collagen, type IX collagen, and aggrecan to stabilize the cartilage extracellular matrix.",high,ACAN protein product
+BENCH-TEST-04,TGF-beta signaling,Pathway,UPREGULATES,COMP,Gene,"TGF-beta signaling upregulates COMP expression through SMAD3.",high,
+BENCH-TEST-04,SMAD3,Gene,UPREGULATES,COMP,Gene,"TGF-beta signaling upregulates COMP expression through SMAD3.",medium,
+BENCH-TEST-05,canonical Wnt/beta-catenin signaling,Pathway,ASSOCIATED_WITH,osteoarthritis,Disease,"Excessive canonical Wnt/beta-catenin signaling in articular chondrocytes drives OA progression by inducing chondrocyte hypertrophy, MMP13 expression, and matrix degradation.",high,
+BENCH-TEST-05,canonical Wnt/beta-catenin signaling,Pathway,UPREGULATES,MMP13,Gene,"Excessive canonical Wnt/beta-catenin signaling in articular chondrocytes drives OA progression by inducing chondrocyte hypertrophy, MMP13 expression, and matrix degradation.",high,
+BENCH-TEST-05,WNT3A,Gene,UPREGULATES,osteoarthritis,Disease,"WNT3A and WNT5A are upregulated in OA cartilage and their expression correlates with disease severity.",medium,records gene upregulation in OA cartilage
+BENCH-TEST-05,WNT5A,Gene,UPREGULATES,osteoarthritis,Disease,"WNT3A and WNT5A are upregulated in OA cartilage and their expression correlates with disease severity.",medium,records gene upregulation in OA cartilage
+BENCH-TEST-05,CTNNB1,Gene,CAUSES,osteoarthritis,Disease,"CTNNB1 (beta-catenin) conditional activation in mouse chondrocytes caused spontaneous OA, while its inhibition reduced OA severity in surgical models.",high,
+BENCH-TEST-05,FRZB,Gene,INHIBITS,Wnt signaling,Pathway,"FRZB and SFRP3 are secreted Wnt antagonists that are epigenetically silenced in OA, contributing to pathway overactivation.",high,
+BENCH-TEST-05,SFRP3,Gene,INHIBITS,Wnt signaling,Pathway,"FRZB and SFRP3 are secreted Wnt antagonists that are epigenetically silenced in OA, contributing to pathway overactivation.",high,
+BENCH-TEST-06,Lorecivivint,Drug,TREATS,knee osteoarthritis,Disease,"In a phase 2b trial, intra-articular Lorecivivint improved patient-reported outcomes in knee OA patients.",high,
+BENCH-TEST-06,Lorecivivint,Drug,INHIBITS,CLK2,Gene,"Lorecivivint (formerly SM04690) is a small molecule inhibitor of CLK2 and DYRK1A kinases that modulates Wnt signaling pathway activity.",high,
+BENCH-TEST-06,Lorecivivint,Drug,INHIBITS,DYRK1A,Gene,"Lorecivivint (formerly SM04690) is a small molecule inhibitor of CLK2 and DYRK1A kinases that modulates Wnt signaling pathway activity.",high,
+BENCH-TEST-06,Lorecivivint,Drug,INHIBITS,beta-catenin,Gene,"Lorecivivint inhibits intranuclear beta-catenin through CLK2/DYRK1A inhibition while allowing membrane beta-catenin signaling, thus differentially modulating Wnt pathway branches.",high,CTNNB1 protein product
+BENCH-TEST-06,Lorecivivint,Drug,ACTIVATES,chondrogenesis,GO_Term,"Preclinical studies showed Lorecivivint promoted chondrogenesis and inhibited cartilage degradation in rat OA models.",high,
+BENCH-TEST-07,NLRP3 inflammasome,Pathway,ASSOCIATED_WITH,osteoarthritis,Disease,"The NLRP3 inflammasome is activated in OA synovial macrophages by DAMPs including basic calcium phosphate crystals and hydroxyapatite.",high,
+BENCH-TEST-07,NLRP3,Gene,ACTIVATES,IL1B,Gene,"NLRP3 activation triggers caspase-1-mediated maturation of IL-1beta and IL-18, amplifying synovial inflammation and cartilage catabolism.",high,
+BENCH-TEST-07,NLRP3,Gene,ACTIVATES,IL18,Gene,"NLRP3 activation triggers caspase-1-mediated maturation of IL-1beta and IL-18, amplifying synovial inflammation and cartilage catabolism.",high,
+BENCH-TEST-07,MCC950,Drug,INHIBITS,NLRP3,Gene,"MCC950, a selective NLRP3 inhibitor, reduced synovitis and cartilage degradation in mouse OA models.",high,
+BENCH-TEST-07,MCC950,Drug,TREATS,osteoarthritis,Disease,"MCC950, a selective NLRP3 inhibitor, reduced synovitis and cartilage degradation in mouse OA models.",medium,mouse OA model
+BENCH-TEST-07,NLRP3 activation,Pathway,UPREGULATES,TNF,Gene,"IL1B and TNF expression are downstream of NLRP3 activation in OA synovium.",high,
+BENCH-TEST-08,HIF1A,Gene,EXPRESSED_IN,articular chondrocytes,CellType,"Hypoxia-inducible factor 1 alpha (HIF1A) is constitutively expressed in articular chondrocytes where it regulates adaptation to the hypoxic joint environment.",high,
+BENCH-TEST-08,HIF1A,Gene,ACTIVATES,glycolysis,Pathway,"HIF1A promotes glycolysis and ECM synthesis through SOX9-mediated transcription of COL2A1 and ACAN.",high,
+BENCH-TEST-08,HIF1A,Gene,ACTIVATES,ECM synthesis,GO_Term,"HIF1A promotes glycolysis and ECM synthesis through SOX9-mediated transcription of COL2A1 and ACAN.",high,
+BENCH-TEST-08,SOX9,Gene,UPREGULATES,COL2A1,Gene,"HIF1A promotes glycolysis and ECM synthesis through SOX9-mediated transcription of COL2A1 and ACAN.",high,
+BENCH-TEST-08,SOX9,Gene,UPREGULATES,ACAN,Gene,"HIF1A promotes glycolysis and ECM synthesis through SOX9-mediated transcription of COL2A1 and ACAN.",high,
+BENCH-TEST-08,HIF1A,Gene,UPREGULATES,VEGFA,Gene,"VEGFA is a key HIF1A target gene that regulates chondro-osseous junction vascularization.",high,
+BENCH-TEST-08,HIF1A,Gene,DOWNREGULATES,osteoarthritis,Disease,"In OA, HIF1A expression paradoxically decreases despite worsening tissue hypoxia, suggesting a failed adaptive response.",medium,records decreased HIF1A expression in OA
+BENCH-TEST-09,Tanezumab,Drug,TREATS,osteoarthritis pain,Disease,"In phase 3 trials, subcutaneous Tanezumab significantly reduced WOMAC pain scores in knee and hip OA patients compared to NSAIDs.",high,
+BENCH-TEST-09,Tanezumab,Drug,INHIBITS,NGF,Gene,"Tanezumab is a humanized monoclonal antibody that neutralizes nerve growth factor (NGF).",high,
+BENCH-TEST-09,NGF inhibition,Pathway,INHIBITS,TrkA-mediated nociceptor sensitization,GO_Term,"NGF inhibition reduces TrkA-mediated nociceptor sensitization in OA-affected joints but may also impair physiological joint protection mechanisms.",high,
+BENCH-TEST-09,Tanezumab,Drug,CAUSES,rapidly progressive osteoarthritis,Disease,"However, higher doses were associated with rapidly progressive OA in a subset of patients, leading to a temporary FDA clinical hold.",medium,
+BENCH-TEST-10,FERMT2,Gene,ASSOCIATED_WITH,osteoarthritis,Disease,"Kindlin-2 expression was also reduced in human OA cartilage, correlating with disease severity.",high,Kindlin-2
+BENCH-TEST-10,FERMT2,Gene,EXPRESSED_IN,condylar chondrocytes,CellType,"Kindlin-2 (FERMT2) is a focal adhesion protein essential for chondrocyte mechanotransduction.",medium,abstract focuses on conditional knockout in condylar chondrocytes
+BENCH-TEST-10,FERMT2 deficiency,GO_Term,CAUSES,temporomandibular joint osteoarthritis,Disease,"Conditional Kindlin-2 knockout in condylar chondrocytes induced spontaneous TMJ OA in mice, characterized by cartilage degradation, proteoglycan loss, and subchondral bone changes.",high,
+BENCH-TEST-10,FERMT2 deficiency,GO_Term,INHIBITS,integrin beta1 activation,Pathway,"Kindlin-2 deficiency impaired integrin beta1 activation and reduced SOX9 expression, leading to decreased COL2A1 synthesis.",high,
+BENCH-TEST-10,FERMT2 deficiency,GO_Term,DOWNREGULATES,SOX9,Gene,"Kindlin-2 deficiency impaired integrin beta1 activation and reduced SOX9 expression, leading to decreased COL2A1 synthesis.",high,
+BENCH-TEST-10,FERMT2 deficiency,GO_Term,DOWNREGULATES,COL2A1,Gene,"Kindlin-2 deficiency impaired integrin beta1 activation and reduced SOX9 expression, leading to decreased COL2A1 synthesis.",high,

@@ -1,0 +1,915 @@
+{
+  "model": "deepseek-v4-pro",
+  "timestamp": "2026-06-06T04:21:33.086098+00:00",
+  "total_triplets": 59,
+  "per_record": {
+    "BENCH-TEST-01": {
+      "count": 4,
+      "triplets": [
+        {
+          "subject": {
+            "name": "Doxycycline",
+            "type": "Drug",
+            "id": null
+          },
+          "relation": "TREATS",
+          "object": {
+            "name": "Osteoarthritis, Knee",
+            "type": "Disease",
+            "id": null
+          },
+          "evidence": "A 30-month randomized placebo-controlled trial in obese women with knee OA showed that doxycycline 100mg/day significantly reduced joint space narrowing.",
+          "confidence": 0.95
+        },
+        {
+          "subject": {
+            "name": "Doxycycline",
+            "type": "Drug",
+            "id": null
+          },
+          "relation": "INHIBITS",
+          "object": {
+            "name": "MMP1",
+            "type": "Gene",
+            "id": null
+          },
+          "evidence": "Doxycycline inhibits MMP1, MMP3, and MMP13 activity through chelation of zinc ions at the catalytic site.",
+          "confidence": 0.95
+        },
+        {
+          "subject": {
+            "name": "Doxycycline",
+            "type": "Drug",
+            "id": null
+          },
+          "relation": "INHIBITS",
+          "object": {
+            "name": "MMP3",
+            "type": "Gene",
+            "id": null
+          },
+          "evidence": "Doxycycline inhibits MMP1, MMP3, and MMP13 activity through chelation of zinc ions at the catalytic site.",
+          "confidence": 0.95
+        },
+        {
+          "subject": {
+            "name": "Doxycycline",
+            "type": "Drug",
+            "id": null
+          },
+          "relation": "INHIBITS",
+          "object": {
+            "name": "MMP13",
+            "type": "Gene",
+            "id": null
+          },
+          "evidence": "Doxycycline inhibits MMP1, MMP3, and MMP13 activity through chelation of zinc ions at the catalytic site.",
+          "confidence": 0.95
+        }
+      ]
+    },
+    "BENCH-TEST-02": {
+      "count": 5,
+      "triplets": [
+        {
+          "subject": {
+            "name": "FGF18",
+            "type": "Gene",
+            "id": null
+          },
+          "relation": "BINDS",
+          "object": {
+            "name": "FGFR3",
+            "type": "Gene",
+            "id": null
+          },
+          "evidence": "FGF18 signals through FGFR3 to activate SOX9-mediated transcription of COL2A1 and ACAN.",
+          "confidence": 0.9
+        },
+        {
+          "subject": {
+            "name": "FGF18",
+            "type": "Gene",
+            "id": null
+          },
+          "relation": "ACTIVATES",
+          "object": {
+            "name": "SOX9",
+            "type": "Gene",
+            "id": null
+          },
+          "evidence": "FGF18 signals through FGFR3 to activate SOX9-mediated transcription of COL2A1 and ACAN.",
+          "confidence": 0.95
+        },
+        {
+          "subject": {
+            "name": "SOX9",
+            "type": "Gene",
+            "id": null
+          },
+          "relation": "UPREGULATES",
+          "object": {
+            "name": "COL2A1",
+            "type": "Gene",
+            "id": null
+          },
+          "evidence": "FGF18 signals through FGFR3 to activate SOX9-mediated transcription of COL2A1 and ACAN.",
+          "confidence": 0.95
+        },
+        {
+          "subject": {
+            "name": "SOX9",
+            "type": "Gene",
+            "id": null
+          },
+          "relation": "UPREGULATES",
+          "object": {
+            "name": "ACAN",
+            "type": "Gene",
+            "id": null
+          },
+          "evidence": "FGF18 signals through FGFR3 to activate SOX9-mediated transcription of COL2A1 and ACAN.",
+          "confidence": 0.95
+        },
+        {
+          "subject": {
+            "name": "Sprifermin",
+            "type": "Drug",
+            "id": null
+          },
+          "relation": "TREATS",
+          "object": {
+            "name": "knee osteoarthritis",
+            "type": "Disease",
+            "id": null
+          },
+          "evidence": "In a phase 2 dose-finding trial, intra-articular Sprifermin 100mcg every 6 months significantly increased femorotibial cartilage thickness measured by quantitative MRI at 2 years compared to placebo.",
+          "confidence": 0.8
+        }
+      ]
+    },
+    "BENCH-TEST-03": {
+      "count": 6,
+      "triplets": [
+        {
+          "subject": {
+            "name": "Dasatinib + Quercetin",
+            "type": "Drug",
+            "id": null
+          },
+          "relation": "TREATS",
+          "object": {
+            "name": "osteoarthritis",
+            "type": "Disease",
+            "id": "MESH:D010003"
+          },
+          "evidence": "Senolytic treatment reduced SASP markers including IL6, MMP13, and ADAMTS5, and improved cartilage histological scores.",
+          "confidence": 0.95
+        },
+        {
+          "subject": {
+            "name": "Dasatinib + Quercetin",
+            "type": "Drug",
+            "id": null
+          },
+          "relation": "DOWNREGULATES",
+          "object": {
+            "name": "IL6",
+            "type": "Gene",
+            "id": "GENE:3569"
+          },
+          "evidence": "Senolytic treatment reduced SASP markers including IL6, MMP13, and ADAMTS5.",
+          "confidence": 0.95
+        },
+        {
+          "subject": {
+            "name": "Dasatinib + Quercetin",
+            "type": "Drug",
+            "id": null
+          },
+          "relation": "DOWNREGULATES",
+          "object": {
+            "name": "MMP13",
+            "type": "Gene",
+            "id": "GENE:4322"
+          },
+          "evidence": "Senolytic treatment reduced SASP markers including IL6, MMP13, and ADAMTS5.",
+          "confidence": 0.95
+        },
+        {
+          "subject": {
+            "name": "Dasatinib + Quercetin",
+            "type": "Drug",
+            "id": null
+          },
+          "relation": "DOWNREGULATES",
+          "object": {
+            "name": "ADAMTS5",
+            "type": "Gene",
+            "id": "GENE:11096"
+          },
+          "evidence": "Senolytic treatment reduced SASP markers including IL6, MMP13, and ADAMTS5.",
+          "confidence": 0.95
+        },
+        {
+          "subject": {
+            "name": "TP53",
+            "type": "Gene",
+            "id": "GENE:7157"
+          },
+          "relation": "PARTICIPATES_IN",
+          "object": {
+            "name": "chondrocyte senescence",
+            "type": "Biological_Process",
+            "id": null
+          },
+          "evidence": "TP53/p53 and CDKN2A/p16 are key regulators of chondrocyte senescence.",
+          "confidence": 0.9
+        },
+        {
+          "subject": {
+            "name": "CDKN2A",
+            "type": "Gene",
+            "id": "GENE:1029"
+          },
+          "relation": "PARTICIPATES_IN",
+          "object": {
+            "name": "chondrocyte senescence",
+            "type": "Biological_Process",
+            "id": null
+          },
+          "evidence": "TP53/p53 and CDKN2A/p16 are key regulators of chondrocyte senescence.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    "BENCH-TEST-04": {
+      "count": 7,
+      "triplets": [
+        {
+          "subject": {
+            "name": "COMP",
+            "type": "Gene",
+            "id": "GENE:1311"
+          },
+          "relation": "EXPRESSED_IN",
+          "object": {
+            "name": "articular cartilage",
+            "type": "CellType",
+            "id": null
+          },
+          "evidence": "Cartilage oligomeric matrix protein (COMP) is a pentameric glycoprotein primarily expressed in articular cartilage.",
+          "confidence": 0.95
+        },
+        {
+          "subject": {
+            "name": "COMP",
+            "type": "Gene",
+            "id": "GENE:1311"
+          },
+          "relation": "IS_MARKER_OF",
+          "object": {
+            "name": "osteoarthritis",
+            "type": "Disease",
+            "id": "MESH:D010003"
+          },
+          "evidence": "Serum COMP levels are elevated in OA patients and correlate with radiographic disease progression, making COMP a candidate prognostic biomarker.",
+          "confidence": 0.8
+        },
+        {
+          "subject": {
+            "name": "COMP",
+            "type": "Gene",
+            "id": "GENE:1311"
+          },
+          "relation": "INTERACTS_WITH",
+          "object": {
+            "name": "COL2A1",
+            "type": "Gene",
+            "id": "GENE:1280"
+          },
+          "evidence": "COMP interacts with type II collagen, type IX collagen, and aggrecan to stabilize the cartilage extracellular matrix.",
+          "confidence": 0.85
+        },
+        {
+          "subject": {
+            "name": "COMP",
+            "type": "Gene",
+            "id": "GENE:1311"
+          },
+          "relation": "INTERACTS_WITH",
+          "object": {
+            "name": "COL9A1",
+            "type": "Gene",
+            "id": "GENE:1297"
+          },
+          "evidence": "COMP interacts with type II collagen, type IX collagen, and aggrecan to stabilize the cartilage extracellular matrix.",
+          "confidence": 0.85
+        },
+        {
+          "subject": {
+            "name": "COMP",
+            "type": "Gene",
+            "id": "GENE:1311"
+          },
+          "relation": "INTERACTS_WITH",
+          "object": {
+            "name": "ACAN",
+            "type": "Gene",
+            "id": "GENE:176"
+          },
+          "evidence": "COMP interacts with type II collagen, type IX collagen, and aggrecan to stabilize the cartilage extracellular matrix.",
+          "confidence": 0.85
+        },
+        {
+          "subject": {
+            "name": "COMP",
+            "type": "Gene",
+            "id": "GENE:1311"
+          },
+          "relation": "CAUSES",
+          "object": {
+            "name": "pseudoachondroplasia",
+            "type": "Disease",
+            "id": "MESH:D011547"
+          },
+          "evidence": "COMP mutations cause pseudoachondroplasia, a skeletal dysplasia.",
+          "confidence": 1.0
+        },
+        {
+          "subject": {
+            "name": "TGFB1",
+            "type": "Gene",
+            "id": "GENE:7040"
+          },
+          "relation": "UPREGULATES",
+          "object": {
+            "name": "COMP",
+            "type": "Gene",
+            "id": "GENE:1311"
+          },
+          "evidence": "TGF-beta signaling upregulates COMP expression through SMAD3.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    "BENCH-TEST-05": {
+      "count": 7,
+      "triplets": [
+        {
+          "subject": {
+            "name": "canonical Wnt/beta-catenin signaling",
+            "type": "Pathway"
+          },
+          "relation": "CAUSES",
+          "object": {
+            "name": "osteoarthritis",
+            "type": "Disease"
+          },
+          "evidence": "Excessive canonical Wnt/beta-catenin signaling in articular chondrocytes drives OA progression by inducing chondrocyte hypertrophy, MMP13 expression, and matrix degradation.",
+          "confidence": 0.95,
+          "pmid": "BENCH-TEST-05"
+        },
+        {
+          "subject": {
+            "name": "canonical Wnt/beta-catenin signaling",
+            "type": "Pathway"
+          },
+          "relation": "UPREGULATES",
+          "object": {
+            "name": "MMP13",
+            "type": "Gene"
+          },
+          "evidence": "Excessive canonical Wnt/beta-catenin signaling in articular chondrocytes drives OA progression by inducing chondrocyte hypertrophy, MMP13 expression, and matrix degradation.",
+          "confidence": 0.95,
+          "pmid": "BENCH-TEST-05"
+        },
+        {
+          "subject": {
+            "name": "WNT3A",
+            "type": "Gene"
+          },
+          "relation": "ASSOCIATED_WITH",
+          "object": {
+            "name": "osteoarthritis",
+            "type": "Disease"
+          },
+          "evidence": "WNT3A and WNT5A are upregulated in OA cartilage and their expression correlates with disease severity.",
+          "confidence": 0.8,
+          "pmid": "BENCH-TEST-05"
+        },
+        {
+          "subject": {
+            "name": "WNT5A",
+            "type": "Gene"
+          },
+          "relation": "ASSOCIATED_WITH",
+          "object": {
+            "name": "osteoarthritis",
+            "type": "Disease"
+          },
+          "evidence": "WNT3A and WNT5A are upregulated in OA cartilage and their expression correlates with disease severity.",
+          "confidence": 0.8,
+          "pmid": "BENCH-TEST-05"
+        },
+        {
+          "subject": {
+            "name": "CTNNB1",
+            "type": "Gene"
+          },
+          "relation": "CAUSES",
+          "object": {
+            "name": "osteoarthritis",
+            "type": "Disease"
+          },
+          "evidence": "CTNNB1 (beta-catenin) conditional activation in mouse chondrocytes caused spontaneous OA, while its inhibition reduced OA severity in surgical models.",
+          "confidence": 0.95,
+          "pmid": "BENCH-TEST-05"
+        },
+        {
+          "subject": {
+            "name": "FRZB",
+            "type": "Gene"
+          },
+          "relation": "INHIBITS",
+          "object": {
+            "name": "canonical Wnt/beta-catenin signaling",
+            "type": "Pathway"
+          },
+          "evidence": "FRZB and SFRP3 are secreted Wnt antagonists that are epigenetically silenced in OA, contributing to pathway overactivation.",
+          "confidence": 0.95,
+          "pmid": "BENCH-TEST-05"
+        },
+        {
+          "subject": {
+            "name": "SFRP3",
+            "type": "Gene"
+          },
+          "relation": "INHIBITS",
+          "object": {
+            "name": "canonical Wnt/beta-catenin signaling",
+            "type": "Pathway"
+          },
+          "evidence": "FRZB and SFRP3 are secreted Wnt antagonists that are epigenetically silenced in OA, contributing to pathway overactivation.",
+          "confidence": 0.95,
+          "pmid": "BENCH-TEST-05"
+        }
+      ]
+    },
+    "BENCH-TEST-06": {
+      "count": 6,
+      "triplets": [
+        {
+          "subject": {
+            "name": "Lorecivivint",
+            "type": "Drug",
+            "id": null
+          },
+          "relation": "INHIBITS",
+          "object": {
+            "name": "CLK2",
+            "type": "Gene",
+            "id": null
+          },
+          "evidence": "Lorecivivint (formerly SM04690) is a small molecule inhibitor of CLK2 and DYRK1A kinases that modulates Wnt signaling pathway activity.",
+          "confidence": 1.0
+        },
+        {
+          "subject": {
+            "name": "Lorecivivint",
+            "type": "Drug",
+            "id": null
+          },
+          "relation": "INHIBITS",
+          "object": {
+            "name": "DYRK1A",
+            "type": "Gene",
+            "id": null
+          },
+          "evidence": "Lorecivivint (formerly SM04690) is a small molecule inhibitor of CLK2 and DYRK1A kinases that modulates Wnt signaling pathway activity.",
+          "confidence": 1.0
+        },
+        {
+          "subject": {
+            "name": "Lorecivivint",
+            "type": "Drug",
+            "id": null
+          },
+          "relation": "TREATS",
+          "object": {
+            "name": "knee osteoarthritis",
+            "type": "Disease",
+            "id": null
+          },
+          "evidence": "In a phase 2b trial, intra-articular Lorecivivint improved patient-reported outcomes in knee OA patients.",
+          "confidence": 1.0
+        },
+        {
+          "subject": {
+            "name": "Lorecivivint",
+            "type": "Drug",
+            "id": null
+          },
+          "relation": "ACTIVATES",
+          "object": {
+            "name": "chondrogenesis",
+            "type": "GO_Term",
+            "id": null
+          },
+          "evidence": "Preclinical studies showed Lorecivivint promoted chondrogenesis and inhibited cartilage degradation in rat OA models.",
+          "confidence": 0.9
+        },
+        {
+          "subject": {
+            "name": "Lorecivivint",
+            "type": "Drug",
+            "id": null
+          },
+          "relation": "INHIBITS",
+          "object": {
+            "name": "cartilage degradation",
+            "type": "GO_Term",
+            "id": null
+          },
+          "evidence": "Preclinical studies showed Lorecivivint promoted chondrogenesis and inhibited cartilage degradation in rat OA models.",
+          "confidence": 0.9
+        },
+        {
+          "subject": {
+            "name": "Lorecivivint",
+            "type": "Drug",
+            "id": null
+          },
+          "relation": "INHIBITS",
+          "object": {
+            "name": "CTNNB1",
+            "type": "Gene",
+            "id": null
+          },
+          "evidence": "Lorecivivint inhibits intranuclear beta-catenin through CLK2/DYRK1A inhibition while allowing membrane beta-catenin signaling, thus differentially modulating Wnt pathway branches.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    "BENCH-TEST-07": {
+      "count": 8,
+      "triplets": [
+        {
+          "subject": {
+            "name": "MCC950",
+            "type": "Drug"
+          },
+          "relation": "INHIBITS",
+          "object": {
+            "name": "NLRP3",
+            "type": "Gene"
+          },
+          "evidence": "MCC950, a selective NLRP3 inhibitor",
+          "confidence": 1.0,
+          "pmid": "BENCH-TEST-07"
+        },
+        {
+          "subject": {
+            "name": "MCC950",
+            "type": "Drug"
+          },
+          "relation": "TREATS",
+          "object": {
+            "name": "osteoarthritis",
+            "type": "Disease"
+          },
+          "evidence": "MCC950 ... reduced synovitis and cartilage degradation in mouse OA models.",
+          "confidence": 0.9,
+          "pmid": "BENCH-TEST-07"
+        },
+        {
+          "subject": {
+            "name": "NLRP3",
+            "type": "Gene"
+          },
+          "relation": "CAUSES",
+          "object": {
+            "name": "osteoarthritis",
+            "type": "Disease"
+          },
+          "evidence": "NLRP3 knockout mice are protected from surgically induced OA.",
+          "confidence": 0.9,
+          "pmid": "BENCH-TEST-07"
+        },
+        {
+          "subject": {
+            "name": "basic calcium phosphate crystals",
+            "type": "Compound"
+          },
+          "relation": "ACTIVATES",
+          "object": {
+            "name": "NLRP3",
+            "type": "Gene"
+          },
+          "evidence": "The NLRP3 inflammasome is activated in OA synovial macrophages by DAMPs including basic calcium phosphate crystals and hydroxyapatite.",
+          "confidence": 0.95,
+          "pmid": "BENCH-TEST-07"
+        },
+        {
+          "subject": {
+            "name": "hydroxyapatite",
+            "type": "Compound"
+          },
+          "relation": "ACTIVATES",
+          "object": {
+            "name": "NLRP3",
+            "type": "Gene"
+          },
+          "evidence": "The NLRP3 inflammasome is activated in OA synovial macrophages by DAMPs including basic calcium phosphate crystals and hydroxyapatite.",
+          "confidence": 0.95,
+          "pmid": "BENCH-TEST-07"
+        },
+        {
+          "subject": {
+            "name": "NLRP3",
+            "type": "Gene"
+          },
+          "relation": "UPREGULATES",
+          "object": {
+            "name": "IL1B",
+            "type": "Gene"
+          },
+          "evidence": "IL1B and TNF expression are downstream of NLRP3 activation in OA synovium.",
+          "confidence": 0.7,
+          "pmid": "BENCH-TEST-07"
+        },
+        {
+          "subject": {
+            "name": "NLRP3",
+            "type": "Gene"
+          },
+          "relation": "UPREGULATES",
+          "object": {
+            "name": "TNF",
+            "type": "Gene"
+          },
+          "evidence": "IL1B and TNF expression are downstream of NLRP3 activation in OA synovium.",
+          "confidence": 0.7,
+          "pmid": "BENCH-TEST-07"
+        },
+        {
+          "subject": {
+            "name": "NLRP3",
+            "type": "Gene"
+          },
+          "relation": "PARTICIPATES_IN",
+          "object": {
+            "name": "synovial inflammation",
+            "type": "Pathway"
+          },
+          "evidence": "NLRP3 activation triggers ... amplifying synovial inflammation and cartilage catabolism.",
+          "confidence": 0.75,
+          "pmid": "BENCH-TEST-07"
+        }
+      ]
+    },
+    "BENCH-TEST-08": {
+      "count": 8,
+      "triplets": [
+        {
+          "subject": {
+            "name": "HIF1A",
+            "type": "Gene"
+          },
+          "relation": "EXPRESSED_IN",
+          "object": {
+            "name": "articular chondrocytes",
+            "type": "CellType"
+          },
+          "evidence": "Hypoxia-inducible factor 1 alpha (HIF1A) is constitutively expressed in articular chondrocytes.",
+          "confidence": 0.95,
+          "pmid": "BENCH-TEST-08"
+        },
+        {
+          "subject": {
+            "name": "HIF1A",
+            "type": "Gene"
+          },
+          "relation": "UPREGULATES",
+          "object": {
+            "name": "COL2A1",
+            "type": "Gene"
+          },
+          "evidence": "HIF1A promotes glycolysis and ECM synthesis through SOX9-mediated transcription of COL2A1 and ACAN.",
+          "confidence": 0.8,
+          "pmid": "BENCH-TEST-08"
+        },
+        {
+          "subject": {
+            "name": "HIF1A",
+            "type": "Gene"
+          },
+          "relation": "UPREGULATES",
+          "object": {
+            "name": "ACAN",
+            "type": "Gene"
+          },
+          "evidence": "HIF1A promotes glycolysis and ECM synthesis through SOX9-mediated transcription of COL2A1 and ACAN.",
+          "confidence": 0.8,
+          "pmid": "BENCH-TEST-08"
+        },
+        {
+          "subject": {
+            "name": "HIF1A",
+            "type": "Gene"
+          },
+          "relation": "INHIBITS",
+          "object": {
+            "name": "cartilage degeneration",
+            "type": "Disease"
+          },
+          "evidence": "Conditional HIF1A deletion in mouse chondrocytes resulted in spontaneous cartilage degeneration and chondrocyte death.",
+          "confidence": 0.85,
+          "pmid": "BENCH-TEST-08"
+        },
+        {
+          "subject": {
+            "name": "HIF1A",
+            "type": "Gene"
+          },
+          "relation": "INHIBITS",
+          "object": {
+            "name": "chondrocyte death",
+            "type": "GO_Term"
+          },
+          "evidence": "Conditional HIF1A deletion in mouse chondrocytes resulted in spontaneous cartilage degeneration and chondrocyte death.",
+          "confidence": 0.85,
+          "pmid": "BENCH-TEST-08"
+        },
+        {
+          "subject": {
+            "name": "HIF1A",
+            "type": "Gene"
+          },
+          "relation": "UPREGULATES",
+          "object": {
+            "name": "VEGFA",
+            "type": "Gene"
+          },
+          "evidence": "VEGFA is a key HIF1A target gene that regulates chondro-osseous junction vascularization.",
+          "confidence": 0.9,
+          "pmid": "BENCH-TEST-08"
+        },
+        {
+          "subject": {
+            "name": "VEGFA",
+            "type": "Gene"
+          },
+          "relation": "PARTICIPATES_IN",
+          "object": {
+            "name": "chondro-osseous junction vascularization",
+            "type": "GO_Term"
+          },
+          "evidence": "VEGFA is a key HIF1A target gene that regulates chondro-osseous junction vascularization.",
+          "confidence": 0.7,
+          "pmid": "BENCH-TEST-08"
+        },
+        {
+          "subject": {
+            "name": "HIF1A",
+            "type": "Gene"
+          },
+          "relation": "ASSOCIATED_WITH",
+          "object": {
+            "name": "osteoarthritis",
+            "type": "Disease"
+          },
+          "evidence": "In OA, HIF1A expression paradoxically decreases despite worsening tissue hypoxia.",
+          "confidence": 0.9,
+          "pmid": "BENCH-TEST-08"
+        }
+      ]
+    },
+    "BENCH-TEST-09": {
+      "count": 3,
+      "triplets": [
+        {
+          "subject": {
+            "name": "Tanezumab",
+            "type": "Drug",
+            "id": "DRUGBANK:DB05262"
+          },
+          "relation": "INHIBITS",
+          "object": {
+            "name": "NGF",
+            "type": "Gene",
+            "id": "GENE:4803"
+          },
+          "evidence": "Tanezumab is a humanized monoclonal antibody that neutralizes nerve growth factor (NGF).",
+          "confidence": 1.0
+        },
+        {
+          "subject": {
+            "name": "Tanezumab",
+            "type": "Drug",
+            "id": "DRUGBANK:DB05262"
+          },
+          "relation": "TREATS",
+          "object": {
+            "name": "Osteoarthritis",
+            "type": "Disease",
+            "id": "MESH:D010003"
+          },
+          "evidence": "In phase 3 trials, subcutaneous Tanezumab significantly reduced WOMAC pain scores in knee and hip OA patients compared to NSAIDs.",
+          "confidence": 0.9
+        },
+        {
+          "subject": {
+            "name": "Tanezumab",
+            "type": "Drug",
+            "id": "DRUGBANK:DB05262"
+          },
+          "relation": "ASSOCIATED_WITH",
+          "object": {
+            "name": "rapidly progressive osteoarthritis",
+            "type": "Disease",
+            "id": null
+          },
+          "evidence": "However, higher doses were associated with rapidly progressive OA in a subset of patients, leading to a temporary FDA clinical hold.",
+          "confidence": 0.8
+        }
+      ]
+    },
+    "BENCH-TEST-10": {
+      "count": 5,
+      "triplets": [
+        {
+          "subject": {
+            "name": "FERMT2",
+            "type": "Gene"
+          },
+          "relation": "CAUSES",
+          "object": {
+            "name": "temporomandibular joint osteoarthritis",
+            "type": "Disease"
+          },
+          "evidence": "Conditional Kindlin-2 knockout in condylar chondrocytes induced spontaneous TMJ OA in mice.",
+          "confidence": 0.95,
+          "pmid": "BENCH-TEST-10"
+        },
+        {
+          "subject": {
+            "name": "FERMT2",
+            "type": "Gene"
+          },
+          "relation": "ACTIVATES",
+          "object": {
+            "name": "integrin beta1",
+            "type": "Gene"
+          },
+          "evidence": "Kindlin-2 deficiency impaired integrin beta1 activation.",
+          "confidence": 0.9,
+          "pmid": "BENCH-TEST-10"
+        },
+        {
+          "subject": {
+            "name": "FERMT2",
+            "type": "Gene"
+          },
+          "relation": "UPREGULATES",
+          "object": {
+            "name": "SOX9",
+            "type": "Gene"
+          },
+          "evidence": "Kindlin-2 deficiency ... reduced SOX9 expression.",
+          "confidence": 0.9,
+          "pmid": "BENCH-TEST-10"
+        },
+        {
+          "subject": {
+            "name": "SOX9",
+            "type": "Gene"
+          },
+          "relation": "UPREGULATES",
+          "object": {
+            "name": "COL2A1",
+            "type": "Gene"
+          },
+          "evidence": "reduced SOX9 expression, leading to decreased COL2A1 synthesis.",
+          "confidence": 0.85,
+          "pmid": "BENCH-TEST-10"
+        },
+        {
+          "subject": {
+            "name": "FERMT2",
+            "type": "Gene"
+          },
+          "relation": "ASSOCIATED_WITH",
+          "object": {
+            "name": "osteoarthritis",
+            "type": "Disease"
+          },
+          "evidence": "Kindlin-2 expression was also reduced in human OA cartilage, correlating with disease severity.",
+          "confidence": 0.85,
+          "pmid": "BENCH-TEST-10"
+        }
+      ]
+    }
+  },
+  "errors": []
+}

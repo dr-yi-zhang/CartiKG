@@ -1,0 +1,57 @@
+record_id,subject_name,subject_type,relation,object_name,object_type,evidence_span,certainty,notes
+BENCH-TEST-01,Doxycycline,Drug,INHIBITS,MMP13,Gene,"Doxycycline inhibits MMP1, MMP3, and MMP13 activity through chelation of zinc ions at the catalytic site",high,
+BENCH-TEST-01,Doxycycline,Drug,INHIBITS,MMP1,Gene,"Doxycycline inhibits MMP1, MMP3, and MMP13 activity through chelation of zinc ions at the catalytic site",high,
+BENCH-TEST-01,Doxycycline,Drug,INHIBITS,MMP3,Gene,"Doxycycline inhibits MMP1, MMP3, and MMP13 activity through chelation of zinc ions at the catalytic site",high,
+BENCH-TEST-01,Doxycycline,Drug,TREATS,Osteoarthritis,Disease,"doxycycline 100mg/day significantly reduced joint space narrowing",high,"30-month RCT in obese women with knee OA"
+BENCH-TEST-01,MMP13,Gene,ASSOCIATED_WITH,Osteoarthritis,Disease,"newer selective MMP13 inhibitors with better safety profiles are under investigation",medium,MMP13 is implied as OA therapeutic target
+BENCH-TEST-02,Sprifermin,Drug,TREATS,Osteoarthritis,Disease,"intra-articular Sprifermin 100mcg every 6 months significantly increased femorotibial cartilage thickness measured by quantitative MRI at 2 years compared to placebo",high,"Phase 2 trial; also reduced cartilage loss in medial compartment"
+BENCH-TEST-02,FGF18,Gene,ACTIVATES,FGFR3,Gene,"FGF18 signals through FGFR3 to activate SOX9-mediated transcription",high,Sprifermin is recombinant FGF18
+BENCH-TEST-02,FGFR3,Gene,ACTIVATES,SOX9,Gene,"FGF18 signals through FGFR3 to activate SOX9-mediated transcription",medium,Signaling relay
+BENCH-TEST-02,SOX9,Gene,UPREGULATES,COL2A1,Gene,"SOX9-mediated transcription of COL2A1 and ACAN",high,
+BENCH-TEST-02,SOX9,Gene,UPREGULATES,ACAN,Gene,"SOX9-mediated transcription of COL2A1 and ACAN",high,
+BENCH-TEST-03,Dasatinib,Drug,TREATS,Osteoarthritis,Disease,"Dasatinib (a tyrosine kinase inhibitor) plus Quercetin (a flavonoid) combination selectively eliminated senescent chondrocytes in vitro and in aged mice",high,Senolytic combination therapy
+BENCH-TEST-03,Quercetin,Drug,TREATS,Osteoarthritis,Disease,"Dasatinib (a tyrosine kinase inhibitor) plus Quercetin (a flavonoid) combination selectively eliminated senescent chondrocytes in vitro and in aged mice",high,Senolytic combination therapy
+BENCH-TEST-03,Dasatinib,Drug,DOWNREGULATES,IL6,Gene,"Senolytic treatment reduced SASP markers including IL6, MMP13, and ADAMTS5",high,Dasatinib+Quercetin combined treatment
+BENCH-TEST-03,Quercetin,Drug,DOWNREGULATES,IL6,Gene,"Senolytic treatment reduced SASP markers including IL6, MMP13, and ADAMTS5",high,Dasatinib+Quercetin combined treatment
+BENCH-TEST-03,Dasatinib,Drug,DOWNREGULATES,MMP13,Gene,"Senolytic treatment reduced SASP markers including IL6, MMP13, and ADAMTS5",high,
+BENCH-TEST-03,Quercetin,Drug,DOWNREGULATES,MMP13,Gene,"Senolytic treatment reduced SASP markers including IL6, MMP13, and ADAMTS5",high,
+BENCH-TEST-03,Dasatinib,Drug,DOWNREGULATES,ADAMTS5,Gene,"Senolytic treatment reduced SASP markers including IL6, MMP13, and ADAMTS5",high,
+BENCH-TEST-03,Quercetin,Drug,DOWNREGULATES,ADAMTS5,Gene,"Senolytic treatment reduced SASP markers including IL6, MMP13, and ADAMTS5",high,
+BENCH-TEST-03,TP53,Gene,ASSOCIATED_WITH,Osteoarthritis,Disease,"TP53/p53 and CDKN2A/p16 are key regulators of chondrocyte senescence",medium,Senescence-SASP-OA axis
+BENCH-TEST-03,CDKN2A,Gene,ASSOCIATED_WITH,Osteoarthritis,Disease,"TP53/p53 and CDKN2A/p16 are key regulators of chondrocyte senescence",medium,Senescence-SASP-OA axis
+BENCH-TEST-04,COMP,Gene,ASSOCIATED_WITH,Osteoarthritis,Disease,"Serum COMP levels are elevated in OA patients and correlate with radiographic disease progression",high,"Biomarker and disease progression correlate"
+BENCH-TEST-04,COMP,Gene,INTERACTS_WITH,COL2A1,Gene,"COMP interacts with type II collagen, type IX collagen, and aggrecan to stabilize the cartilage extracellular matrix",high,
+BENCH-TEST-04,COMP,Gene,INTERACTS_WITH,COL9A1,Gene,"COMP interacts with type II collagen, type IX collagen, and aggrecan to stabilize the cartilage extracellular matrix",medium,Type IX collagen major chain
+BENCH-TEST-04,COMP,Gene,INTERACTS_WITH,ACAN,Gene,"COMP interacts with type II collagen, type IX collagen, and aggrecan to stabilize the cartilage extracellular matrix",high,Aggrecan = ACAN
+BENCH-TEST-04,TGFB1,Gene,UPREGULATES,COMP,Gene,"TGF-beta signaling upregulates COMP expression through SMAD3",high,TGFB1 is canonical TGF-beta ligand
+BENCH-TEST-05,CTNNB1,Gene,CAUSES,Osteoarthritis,Disease,"CTNNB1 (beta-catenin) conditional activation in mouse chondrocytes caused spontaneous OA",high,Causal evidence from mouse model
+BENCH-TEST-05,WNT3A,Gene,ASSOCIATED_WITH,Osteoarthritis,Disease,"WNT3A and WNT5A are upregulated in OA cartilage and their expression correlates with disease severity",high,
+BENCH-TEST-05,WNT5A,Gene,ASSOCIATED_WITH,Osteoarthritis,Disease,"WNT3A and WNT5A are upregulated in OA cartilage and their expression correlates with disease severity",high,
+BENCH-TEST-05,FRZB,Gene,INHIBITS,Wnt signaling,Pathway,"FRZB and SFRP3 are secreted Wnt antagonists that are epigenetically silenced in OA",high,"FRZB is HGNC symbol; also known as SFRP3"
+BENCH-TEST-05,FRZB,Gene,ASSOCIATED_WITH,Osteoarthritis,Disease,"FRZB and SFRP3 are secreted Wnt antagonists that are epigenetically silenced in OA, contributing to pathway overactivation",high,Epigenetic silencing in OA
+BENCH-TEST-05,Wnt signaling,Pathway,CAUSES,Osteoarthritis,Disease,"Excessive canonical Wnt/beta-catenin signaling in articular chondrocytes drives OA progression by inducing chondrocyte hypertrophy, MMP13 expression, and matrix degradation",high,
+BENCH-TEST-05,CTNNB1,Gene,UPREGULATES,MMP13,Gene,"Excessive canonical Wnt/beta-catenin signaling ... inducing ... MMP13 expression",medium,CTNNB1 is the effector of canonical Wnt
+BENCH-TEST-06,Lorecivivint,Drug,INHIBITS,CLK2,Gene,"Lorecivivint (formerly SM04690) is a small molecule inhibitor of CLK2 and DYRK1A kinases",high,
+BENCH-TEST-06,Lorecivivint,Drug,INHIBITS,DYRK1A,Gene,"Lorecivivint (formerly SM04690) is a small molecule inhibitor of CLK2 and DYRK1A kinases",high,
+BENCH-TEST-06,Lorecivivint,Drug,TREATS,Osteoarthritis,Disease,"intra-articular Lorecivivint improved patient-reported outcomes in knee OA patients",high,Phase 2b trial
+BENCH-TEST-06,Lorecivivint,Drug,INHIBITS,CTNNB1,Gene,"Lorecivivint inhibits intranuclear beta-catenin through CLK2/DYRK1A inhibition",medium,Inhibits intranuclear beta-catenin specifically
+BENCH-TEST-06,Lorecivivint,Drug,ASSOCIATED_WITH,Wnt signaling,Pathway,"Lorecivivint inhibits intranuclear beta-catenin ... while allowing membrane beta-catenin signaling, thus differentially modulating Wnt pathway branches",medium,Dual modulation; not purely inhibition
+BENCH-TEST-07,NLRP3,Gene,CAUSES,Osteoarthritis,Disease,"NLRP3 knockout mice are protected from surgically induced OA",high,Causal evidence from KO mouse
+BENCH-TEST-07,NLRP3,Gene,ACTIVATES,IL1B,Gene,"NLRP3 activation triggers caspase-1-mediated maturation of IL-1beta and IL-18",high,
+BENCH-TEST-07,NLRP3,Gene,ACTIVATES,IL18,Gene,"NLRP3 activation triggers caspase-1-mediated maturation of IL-1beta and IL-18",high,
+BENCH-TEST-07,MCC950,Drug,INHIBITS,NLRP3,Gene,"MCC950, a selective NLRP3 inhibitor, reduced synovitis and cartilage degradation in mouse OA models",high,
+BENCH-TEST-07,MCC950,Drug,TREATS,Osteoarthritis,Disease,"MCC950, a selective NLRP3 inhibitor, reduced synovitis and cartilage degradation in mouse OA models",high,
+BENCH-TEST-07,IL1B,Gene,ASSOCIATED_WITH,Osteoarthritis,Disease,"IL1B and TNF expression are downstream of NLRP3 activation in OA synovium",high,
+BENCH-TEST-07,TNF,Gene,ASSOCIATED_WITH,Osteoarthritis,Disease,"IL1B and TNF expression are downstream of NLRP3 activation in OA synovium",high,
+BENCH-TEST-08,HIF1A,Gene,UPREGULATES,COL2A1,Gene,"HIF1A promotes glycolysis and ECM synthesis through SOX9-mediated transcription of COL2A1 and ACAN",high,
+BENCH-TEST-08,HIF1A,Gene,UPREGULATES,ACAN,Gene,"HIF1A promotes glycolysis and ECM synthesis through SOX9-mediated transcription of COL2A1 and ACAN",high,
+BENCH-TEST-08,HIF1A,Gene,UPREGULATES,VEGFA,Gene,"VEGFA is a key HIF1A target gene",high,
+BENCH-TEST-08,HIF1A,Gene,ASSOCIATED_WITH,Osteoarthritis,Disease,"Conditional HIF1A deletion in mouse chondrocytes resulted in spontaneous cartilage degeneration",high,"Protective role; HIF1A decreases in OA despite hypoxia"
+BENCH-TEST-08,HIF1A,Gene,ACTIVATES,SOX9,Gene,"HIF1A promotes glycolysis and ECM synthesis through SOX9-mediated transcription",medium,Implied upstream activator of SOX9
+BENCH-TEST-09,Tanezumab,Drug,TREATS,Osteoarthritis,Disease,"subcutaneous Tanezumab significantly reduced WOMAC pain scores in knee and hip OA patients compared to NSAIDs",high,Phase 3 trial
+BENCH-TEST-09,Tanezumab,Drug,INHIBITS,NGF,Gene,"Tanezumab is a humanized monoclonal antibody that neutralizes nerve growth factor (NGF)",high,
+BENCH-TEST-09,NGF,Gene,ACTIVATES,NTRK1,Gene,"NGF inhibition reduces TrkA-mediated nociceptor sensitization in OA-affected joints",high,TrkA = NTRK1
+BENCH-TEST-10,FERMT2,Gene,ASSOCIATED_WITH,Osteoarthritis,Disease,"Conditional Kindlin-2 knockout in condylar chondrocytes induced spontaneous TMJ OA in mice",high,"Kindlin-2 = FERMT2; also reduced in human OA cartilage"
+BENCH-TEST-10,FERMT2,Gene,ACTIVATES,ITGB1,Gene,"Kindlin-2 deficiency impaired integrin beta1 activation",high,ITGB1 = integrin beta1
+BENCH-TEST-10,FERMT2,Gene,UPREGULATES,SOX9,Gene,"Kindlin-2 deficiency ... reduced SOX9 expression",high,"Loss-of-function evidence; FERMT2 maintains SOX9"
+BENCH-TEST-10,FERMT2,Gene,UPREGULATES,COL2A1,Gene,"Kindlin-2 deficiency ... reduced SOX9 expression, leading to decreased COL2A1 synthesis",medium,Downstream of SOX9 mediation

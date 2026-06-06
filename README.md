@@ -28,11 +28,11 @@ CartiKG is an open-source, pip-installable-from-GitHub knowledge graph and Graph
 pip install git+https://github.com/dr-yi-zhang/CartiKG.git
 ```
 
-For LLM-powered features:
+For optional features:
 ```bash
-pip install "git+https://github.com/dr-yi-zhang/CartiKG.git#egg=cartikg[cloud]"      # DeepSeek + Claude + Groq backends
-pip install "git+https://github.com/dr-yi-zhang/CartiKG.git#egg=cartikg[local]"      # Local llama-cpp-python
-pip install "git+https://github.com/dr-yi-zhang/CartiKG.git#egg=cartikg[ui]"         # Streamlit web interface
+pip install "cartikg[cloud] @ git+https://github.com/dr-yi-zhang/CartiKG.git"      # DeepSeek + Claude + Groq backends
+pip install "cartikg[local] @ git+https://github.com/dr-yi-zhang/CartiKG.git"      # Local llama-cpp-python
+pip install "cartikg[ui] @ git+https://github.com/dr-yi-zhang/CartiKG.git"         # Streamlit web interface
 ```
 
 ## Quick Start
@@ -61,6 +61,7 @@ cartikg query "Which pathways connect drugs to OA disease genes?"
 cartikg query --llm "What drugs target MMP13 in osteoarthritis?"
 
 # Launch the web interface
+# Requires the UI extra above, or: python -m pip install "streamlit>=1.30"
 cartikg serve
 
 # View KG statistics
@@ -110,7 +111,7 @@ The rule-based mode uses keyword detection to identify query types (drug repurpo
 ## Architecture
 
 ```
-User Query → Query Parsing (LLM + rule-based)
+User Query → Query Parsing (rule-based by default; optional LLM)
            → Multi-hop Graph Traversal (Kuzu, up to 3 hops)
            → Vector Evidence Retrieval (LanceDB)
            → Path Ranking & Assembly
@@ -136,6 +137,13 @@ User Query → Query Parsing (LLM + rule-based)
 2. **Druggable gap analysis** — 50 prioritized OA-associated genes without known targeting drugs characterized across four biological process categories (ECM/cartilage structure, inflammatory signaling, metabolic/signaling, cellular stress/other)
 3. **Pathway-intersection drug ranking** — 3-hop traversal (Drug→Gene→Pathway←Gene→Disease) identified nanocapsulized Curcumin, Tanshinone IIA, and Cinnamaldehyde as candidates converging on ECM degradation and IL signaling pathways shared with OA disease genes
 
+## Benchmarks and Audit Files
+
+- `benchmarks/dual_annotation/` contains the blinded annotation inputs, two annotator files, consensus labels, agreement report, and the locked `deepseek-v4-pro` held-out prediction snapshot.
+- `scripts/eval_results.json` summarizes the current extraction benchmark used in the manuscript and points to the full consensus scoring tables.
+- `scripts/benchmark_results.json` contains known-OA-drug recovery and druggable-gap benchmark outputs.
+- `scripts/graphrag_eval_results.json` contains the graph-only GraphRAG answer-quality evaluation reported in the manuscript.
+
 ## Citation
 
 If you use CartiKG in your research, please cite:
@@ -157,6 +165,7 @@ MIT License. See [LICENSE](LICENSE) for details.
 
 ```
 repo root/
+├── benchmarks/        # Dual-annotation consensus and evaluation snapshots
 ├── src/cartikg/
 │   ├── cli/           # Click CLI (build, download, query, serve, stats)
 │   ├── extraction/    # PubMed fetcher, LLM relation extraction

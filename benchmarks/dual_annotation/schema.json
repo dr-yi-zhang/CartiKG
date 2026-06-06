@@ -1,0 +1,43 @@
+{
+  "entity_types": [
+    "Gene",
+    "Drug",
+    "Disease",
+    "Pathway",
+    "CellType",
+    "GO_Term"
+  ],
+  "graphrag_entity_types": [
+    "Gene",
+    "Drug",
+    "Disease",
+    "Pathway",
+    "CellType",
+    "GO_Term",
+    "Other"
+  ],
+  "relations": [
+    "TREATS",
+    "CAUSES",
+    "INHIBITS",
+    "ACTIVATES",
+    "UPREGULATES",
+    "DOWNREGULATES",
+    "BINDS",
+    "ASSOCIATED_WITH",
+    "PARTICIPATES_IN",
+    "EXPRESSED_IN",
+    "IS_MARKER_OF",
+    "INTERACTS_WITH",
+    "METABOLIZES"
+  ],
+  "certainty": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "importance": [
+    "core",
+    "supportive"
+  ]
+}

@@ -1,0 +1,121 @@
+benchmark,conflict_type,item_id,normalized_key
+extraction_strict,A_only,BENCH-TEST-01,BENCH-TEST-01 | MMP13 | Gene | ASSOCIATED_WITH | OSTEOARTHRITIS | Disease
+extraction_strict,A_only,BENCH-TEST-02,BENCH-TEST-02 | FGFR3 | Gene | ACTIVATES | SOX9 | Gene
+extraction_strict,A_only,BENCH-TEST-02,BENCH-TEST-02 | SPRIFERMIN | Drug | TREATS | OSTEOARTHRITIS | Disease
+extraction_strict,A_only,BENCH-TEST-03,BENCH-TEST-03 | CDKN2A | Gene | ASSOCIATED_WITH | OSTEOARTHRITIS | Disease
+extraction_strict,A_only,BENCH-TEST-03,BENCH-TEST-03 | DASATINIB | Drug | DOWNREGULATES | ADAMTS5 | Gene
+extraction_strict,A_only,BENCH-TEST-03,BENCH-TEST-03 | DASATINIB | Drug | DOWNREGULATES | IL6 | Gene
+extraction_strict,A_only,BENCH-TEST-03,BENCH-TEST-03 | DASATINIB | Drug | DOWNREGULATES | MMP13 | Gene
+extraction_strict,A_only,BENCH-TEST-03,BENCH-TEST-03 | QUERCETIN | Drug | DOWNREGULATES | ADAMTS5 | Gene
+extraction_strict,A_only,BENCH-TEST-03,BENCH-TEST-03 | QUERCETIN | Drug | DOWNREGULATES | IL6 | Gene
+extraction_strict,A_only,BENCH-TEST-03,BENCH-TEST-03 | QUERCETIN | Drug | DOWNREGULATES | MMP13 | Gene
+extraction_strict,A_only,BENCH-TEST-03,BENCH-TEST-03 | TP53 | Gene | ASSOCIATED_WITH | OSTEOARTHRITIS | Disease
+extraction_strict,A_only,BENCH-TEST-04,BENCH-TEST-04 | COMP | Gene | ASSOCIATED_WITH | OSTEOARTHRITIS | Disease
+extraction_strict,A_only,BENCH-TEST-04,BENCH-TEST-04 | COMP | Gene | INTERACTS_WITH | COL9A1 | Gene
+extraction_strict,A_only,BENCH-TEST-04,BENCH-TEST-04 | TGFB1 | Gene | UPREGULATES | COMP | Gene
+extraction_strict,A_only,BENCH-TEST-05,BENCH-TEST-05 | CTNNB1 | Gene | UPREGULATES | MMP13 | Gene
+extraction_strict,A_only,BENCH-TEST-05,BENCH-TEST-05 | FRZB | Gene | ASSOCIATED_WITH | OSTEOARTHRITIS | Disease
+extraction_strict,A_only,BENCH-TEST-05,BENCH-TEST-05 | WNT SIGNALING | Pathway | CAUSES | OSTEOARTHRITIS | Disease
+extraction_strict,A_only,BENCH-TEST-05,BENCH-TEST-05 | WNT3A | Gene | ASSOCIATED_WITH | OSTEOARTHRITIS | Disease
+extraction_strict,A_only,BENCH-TEST-05,BENCH-TEST-05 | WNT5A | Gene | ASSOCIATED_WITH | OSTEOARTHRITIS | Disease
+extraction_strict,A_only,BENCH-TEST-06,BENCH-TEST-06 | LORECIVIVINT | Drug | ASSOCIATED_WITH | WNT SIGNALING | Pathway
+extraction_strict,A_only,BENCH-TEST-06,BENCH-TEST-06 | LORECIVIVINT | Drug | TREATS | OSTEOARTHRITIS | Disease
+extraction_strict,A_only,BENCH-TEST-07,BENCH-TEST-07 | IL1B | Gene | ASSOCIATED_WITH | OSTEOARTHRITIS | Disease
+extraction_strict,A_only,BENCH-TEST-07,BENCH-TEST-07 | NLRP3 | Gene | CAUSES | OSTEOARTHRITIS | Disease
+extraction_strict,A_only,BENCH-TEST-07,BENCH-TEST-07 | TNF | Gene | ASSOCIATED_WITH | OSTEOARTHRITIS | Disease
+extraction_strict,A_only,BENCH-TEST-08,BENCH-TEST-08 | HIF1A | Gene | ACTIVATES | SOX9 | Gene
+extraction_strict,A_only,BENCH-TEST-08,BENCH-TEST-08 | HIF1A | Gene | ASSOCIATED_WITH | OSTEOARTHRITIS | Disease
+extraction_strict,A_only,BENCH-TEST-08,BENCH-TEST-08 | HIF1A | Gene | UPREGULATES | ACAN | Gene
+extraction_strict,A_only,BENCH-TEST-08,BENCH-TEST-08 | HIF1A | Gene | UPREGULATES | COL2A1 | Gene
+extraction_strict,A_only,BENCH-TEST-09,BENCH-TEST-09 | NGF | Gene | ACTIVATES | NTRK1 | Gene
+extraction_strict,A_only,BENCH-TEST-09,BENCH-TEST-09 | TANEZUMAB | Drug | TREATS | OSTEOARTHRITIS | Disease
+extraction_strict,A_only,BENCH-TEST-10,BENCH-TEST-10 | FERMT2 | Gene | ACTIVATES | ITGB1 | Gene
+extraction_strict,A_only,BENCH-TEST-10,BENCH-TEST-10 | FERMT2 | Gene | UPREGULATES | COL2A1 | Gene
+extraction_strict,A_only,BENCH-TEST-10,BENCH-TEST-10 | FERMT2 | Gene | UPREGULATES | SOX9 | Gene
+extraction_strict,B_only,BENCH-TEST-02,BENCH-TEST-02 | FGF18 | Gene | ACTIVATES | SOX9 | Gene
+extraction_strict,B_only,BENCH-TEST-02,BENCH-TEST-02 | SPRIFERMIN | Drug | TREATS | KNEE OSTEOARTHRITIS | Disease
+extraction_strict,B_only,BENCH-TEST-03,BENCH-TEST-03 | CDKN2A | Gene | ASSOCIATED_WITH | CHONDROCYTE SENESCENCE | GO_Term
+extraction_strict,B_only,BENCH-TEST-03,BENCH-TEST-03 | CELLULAR SENESCENCE | GO_Term | ASSOCIATED_WITH | OSTEOARTHRITIS | Disease
+extraction_strict,B_only,BENCH-TEST-03,BENCH-TEST-03 | SENOLYTIC TREATMENT | Drug | DOWNREGULATES | ADAMTS5 | Gene
+extraction_strict,B_only,BENCH-TEST-03,BENCH-TEST-03 | SENOLYTIC TREATMENT | Drug | DOWNREGULATES | IL6 | Gene
+extraction_strict,B_only,BENCH-TEST-03,BENCH-TEST-03 | SENOLYTIC TREATMENT | Drug | DOWNREGULATES | MMP13 | Gene
+extraction_strict,B_only,BENCH-TEST-03,BENCH-TEST-03 | TP53 | Gene | ASSOCIATED_WITH | CHONDROCYTE SENESCENCE | GO_Term
+extraction_strict,B_only,BENCH-TEST-04,BENCH-TEST-04 | COMP | Gene | EXPRESSED_IN | ARTICULAR CARTILAGE | CellType
+extraction_strict,B_only,BENCH-TEST-04,BENCH-TEST-04 | COMP | Gene | INTERACTS_WITH | type IX collagen | Gene
+extraction_strict,B_only,BENCH-TEST-04,BENCH-TEST-04 | COMP | Gene | IS_MARKER_OF | OSTEOARTHRITIS | Disease
+extraction_strict,B_only,BENCH-TEST-04,BENCH-TEST-04 | SMAD3 | Gene | UPREGULATES | COMP | Gene
+extraction_strict,B_only,BENCH-TEST-04,BENCH-TEST-04 | TGF-BETA SIGNALING | Pathway | UPREGULATES | COMP | Gene
+extraction_strict,B_only,BENCH-TEST-05,BENCH-TEST-05 | CANONICAL WNT/BETA-CATENIN SIGNALING | Pathway | ASSOCIATED_WITH | OSTEOARTHRITIS | Disease
+extraction_strict,B_only,BENCH-TEST-05,BENCH-TEST-05 | CANONICAL WNT/BETA-CATENIN SIGNALING | Pathway | UPREGULATES | MMP13 | Gene
+extraction_strict,B_only,BENCH-TEST-05,BENCH-TEST-05 | WNT3A | Gene | UPREGULATES | OSTEOARTHRITIS | Disease
+extraction_strict,B_only,BENCH-TEST-05,BENCH-TEST-05 | WNT5A | Gene | UPREGULATES | OSTEOARTHRITIS | Disease
+extraction_strict,B_only,BENCH-TEST-06,BENCH-TEST-06 | LORECIVIVINT | Drug | ACTIVATES | CHONDROGENESIS | GO_Term
+extraction_strict,B_only,BENCH-TEST-06,BENCH-TEST-06 | LORECIVIVINT | Drug | TREATS | KNEE OSTEOARTHRITIS | Disease
+extraction_strict,B_only,BENCH-TEST-07,BENCH-TEST-07 | NLRP3 ACTIVATION | Pathway | UPREGULATES | TNF | Gene
+extraction_strict,B_only,BENCH-TEST-07,BENCH-TEST-07 | NLRP3 INFLAMMASOME | Pathway | ASSOCIATED_WITH | OSTEOARTHRITIS | Disease
+extraction_strict,B_only,BENCH-TEST-08,BENCH-TEST-08 | HIF1A | Gene | ACTIVATES | ECM SYNTHESIS | GO_Term
+extraction_strict,B_only,BENCH-TEST-08,BENCH-TEST-08 | HIF1A | Gene | ACTIVATES | GLYCOLYSIS | Pathway
+extraction_strict,B_only,BENCH-TEST-08,BENCH-TEST-08 | HIF1A | Gene | DOWNREGULATES | OSTEOARTHRITIS | Disease
+extraction_strict,B_only,BENCH-TEST-08,BENCH-TEST-08 | HIF1A | Gene | EXPRESSED_IN | ARTICULAR CHONDROCYTES | CellType
+extraction_strict,B_only,BENCH-TEST-08,BENCH-TEST-08 | SOX9 | Gene | UPREGULATES | ACAN | Gene
+extraction_strict,B_only,BENCH-TEST-08,BENCH-TEST-08 | SOX9 | Gene | UPREGULATES | COL2A1 | Gene
+extraction_strict,B_only,BENCH-TEST-09,BENCH-TEST-09 | NGF INHIBITION | Pathway | INHIBITS | TRKA-MEDIATED NOCICEPTOR SENSITIZATION | GO_Term
+extraction_strict,B_only,BENCH-TEST-09,BENCH-TEST-09 | TANEZUMAB | Drug | CAUSES | RAPIDLY PROGRESSIVE OSTEOARTHRITIS | Disease
+extraction_strict,B_only,BENCH-TEST-09,BENCH-TEST-09 | TANEZUMAB | Drug | TREATS | OSTEOARTHRITIS PAIN | Disease
+extraction_strict,B_only,BENCH-TEST-10,BENCH-TEST-10 | FERMT2 | Gene | EXPRESSED_IN | CONDYLAR CHONDROCYTES | CellType
+extraction_strict,B_only,BENCH-TEST-10,BENCH-TEST-10 | FERMT2 DEFICIENCY | GO_Term | CAUSES | TEMPOROMANDIBULAR JOINT OSTEOARTHRITIS | Disease
+extraction_strict,B_only,BENCH-TEST-10,BENCH-TEST-10 | FERMT2 DEFICIENCY | GO_Term | DOWNREGULATES | COL2A1 | Gene
+extraction_strict,B_only,BENCH-TEST-10,BENCH-TEST-10 | FERMT2 DEFICIENCY | GO_Term | DOWNREGULATES | SOX9 | Gene
+extraction_strict,B_only,BENCH-TEST-10,BENCH-TEST-10 | FERMT2 DEFICIENCY | GO_Term | INHIBITS | INTEGRIN BETA1 ACTIVATION | Pathway
+graphrag_expected_entities,A_only,Q02,Q02 | OSTEOARTHRITIS | Disease | supportive
+graphrag_expected_entities,A_only,Q04,Q04 | ADAMTS5 | Gene | supportive
+graphrag_expected_entities,A_only,Q04,Q04 | GDF5 | Gene | core
+graphrag_expected_entities,A_only,Q04,Q04 | OSTEOARTHRITIS | Disease | supportive
+graphrag_expected_entities,A_only,Q05,Q05 | CELLULAR SENESCENCE | GO_Term | supportive
+graphrag_expected_entities,A_only,Q05,Q05 | ECM ORGANIZATION | GO_Term | core
+graphrag_expected_entities,A_only,Q05,Q05 | MTOR SIGNALING | Pathway | supportive
+graphrag_expected_entities,A_only,Q05,Q05 | TGF-BETA SIGNALING | Pathway | core
+graphrag_expected_entities,A_only,Q05,Q05 | WNT SIGNALING | Pathway | core
+graphrag_expected_entities,A_only,Q06,Q06 | AUTOPHAGY | GO_Term | supportive
+graphrag_expected_entities,A_only,Q06,Q06 | MTOR | Gene | core
+graphrag_expected_entities,A_only,Q06,Q06 | OSTEOARTHRITIS | Disease | core
+graphrag_expected_entities,A_only,Q07,Q07 | DASATINIB | Drug | supportive
+graphrag_expected_entities,A_only,Q07,Q07 | OSTEOARTHRITIS | Disease | supportive
+graphrag_expected_entities,A_only,Q07,Q07 | QUERCETIN | Drug | supportive
+graphrag_expected_entities,A_only,Q08,Q08 | DKK1 | Gene | supportive
+graphrag_expected_entities,A_only,Q08,Q08 | OSTEOARTHRITIS | Disease | supportive
+graphrag_expected_entities,A_only,Q09,Q09 | NFKB1 | Gene | supportive
+graphrag_expected_entities,A_only,Q09,Q09 | NLRP3 | Gene | supportive
+graphrag_expected_entities,A_only,Q09,Q09 | OSTEOARTHRITIS | Disease | core
+graphrag_expected_entities,A_only,Q09,Q09 | SOX9 | Gene | supportive
+graphrag_expected_entities,A_only,Q10,Q10 | METFORMIN | Drug | supportive
+graphrag_expected_entities,A_only,Q10,Q10 | QUERCETIN | Drug | supportive
+graphrag_expected_entities,B_only,Q01,Q01 | MATRIX METALLOPROTEINASES | Pathway | supportive
+graphrag_expected_entities,B_only,Q02,Q02 | CARTILAGE MATRIX DEGRADATION | GO_Term | supportive
+graphrag_expected_entities,B_only,Q03,Q03 | CARTILAGE MATRIX SYNTHESIS | GO_Term | supportive
+graphrag_expected_entities,B_only,Q03,Q03 | CHONDROCYTES | CellType | supportive
+graphrag_expected_entities,B_only,Q04,Q04 | COMP | Gene | core
+graphrag_expected_entities,B_only,Q04,Q04 | HIF1A | Gene | supportive
+graphrag_expected_entities,B_only,Q04,Q04 | NLRP3 | Gene | supportive
+graphrag_expected_entities,B_only,Q05,Q05 | ACAN | Gene | supportive
+graphrag_expected_entities,B_only,Q05,Q05 | CELLULAR SENESCENCE | GO_Term | core
+graphrag_expected_entities,B_only,Q05,Q05 | COL2A1 | Gene | supportive
+graphrag_expected_entities,B_only,Q05,Q05 | ECM ORGANIZATION | Pathway | core
+graphrag_expected_entities,B_only,Q05,Q05 | MMP13 | Gene | supportive
+graphrag_expected_entities,B_only,Q06,Q06 | AUTOPHAGY | GO_Term | core
+graphrag_expected_entities,B_only,Q06,Q06 | CHONDROCYTES | CellType | supportive
+graphrag_expected_entities,B_only,Q06,Q06 | MTOR SIGNALING | Pathway | core
+graphrag_expected_entities,B_only,Q06,Q06 | OSTEOARTHRITIS | Disease | supportive
+graphrag_expected_entities,B_only,Q07,Q07 | CARTILAGE MATRIX SYNTHESIS | GO_Term | core
+graphrag_expected_entities,B_only,Q07,Q07 | CELLULAR SENESCENCE | GO_Term | core
+graphrag_expected_entities,B_only,Q07,Q07 | MMP13 | Gene | supportive
+graphrag_expected_entities,B_only,Q07,Q07 | SASP | GO_Term | supportive
+graphrag_expected_entities,B_only,Q07,Q07 | SOX9 | Gene | supportive
+graphrag_expected_entities,B_only,Q08,Q08 | WNT SIGNALING | Pathway | supportive
+graphrag_expected_entities,B_only,Q09,Q09 | IL-1RA | Drug | supportive
+graphrag_expected_entities,B_only,Q09,Q09 | NF-KB SIGNALING | Pathway | core
+graphrag_expected_entities,B_only,Q09,Q09 | OSTEOARTHRITIS | Disease | supportive
+graphrag_expected_entities,B_only,Q09,Q09 | SOX9 | Gene | core
+graphrag_expected_entities,B_only,Q10,Q10 | CELLULAR SENESCENCE | GO_Term | supportive
+graphrag_expected_entities,B_only,Q10,Q10 | MATRIX METALLOPROTEINASES | Pathway | supportive
+graphrag_expected_entities,B_only,Q10,Q10 | MTOR SIGNALING | Pathway | supportive

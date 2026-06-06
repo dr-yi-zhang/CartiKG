@@ -3,6 +3,7 @@
 import os
 import sys
 import click
+import importlib.util
 from pathlib import Path
 
 from ..data.paths import data_dir, kuzu_path
@@ -780,6 +781,20 @@ def serve(ctx):
 
     kg_path = _resolve_kg_path(ctx.obj.get("kg_path")) if ctx.obj else kuzu_path()
     ui_path = Path(__file__).parent.parent / "ui" / "app.py"
+
+    if importlib.util.find_spec("streamlit") is None:
+        click.echo("Streamlit is not installed, so the web interface cannot start.", err=True)
+        click.echo("", err=True)
+        click.echo("Install the UI extra and try again:", err=True)
+        click.echo(
+            '  python -m pip install "cartikg[ui] @ git+https://github.com/dr-yi-zhang/CartiKG.git" --upgrade',
+            err=True,
+        )
+        click.echo("", err=True)
+        click.echo("If CartiKG is already installed, this is also sufficient:", err=True)
+        click.echo('  python -m pip install "streamlit>=1.30"', err=True)
+        raise SystemExit(1)
+
     click.echo(f"🦴 Starting CartiKG web interface...")
     click.echo(f"KG path: {kg_path}")
     click.echo(f"Open http://localhost:8501 in your browser.")
