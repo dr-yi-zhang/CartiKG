@@ -1,0 +1,116 @@
+{
+  "recovery_rate": 0.8947368421052632,
+  "recovered_count": 17,
+  "total_known_drugs": 19,
+  "not_recovered": [
+    "Lutikizumab",
+    "Avocado soybean unsaponifiables"
+  ],
+  "recovered_drugs": [
+    [
+      "Ketorolac",
+      1.2825,
+      "NSAID (approved)"
+    ],
+    [
+      "Celecoxib",
+      1.215,
+      "COX-2 selective (approved)"
+    ],
+    [
+      "Diclofenac",
+      1.215,
+      "NSAID (approved)"
+    ],
+    [
+      "Naproxen",
+      1.215,
+      "NSAID (approved)"
+    ],
+    [
+      "Lorecivivint",
+      0.8075,
+      "DMOAD candidate (Phase 2/3)"
+    ],
+    [
+      "Sprifermin",
+      0.855,
+      "DMOAD candidate (Phase 2)"
+    ],
+    [
+      "Tanezumab",
+      0.855,
+      "Anti-NGF (Phase 3)"
+    ],
+    [
+      "Kartogenin",
+      0.9025,
+      "Experimental chondrogenic"
+    ],
+    [
+      "Doxycycline",
+      1.35375,
+      "MMP inhibitor (clinical trial)"
+    ],
+    [
+      "Rapamycin",
+      1.35375,
+      "mTOR inhibitor (preclinical)"
+    ],
+    [
+      "Melatonin",
+      0.9025,
+      "Antioxidant (preclinical)"
+    ],
+    [
+      "Isoginkgetin",
+      0.855,
+      "Biflavonoid (preclinical)"
+    ],
+    [
+      "Polydatin",
+      0.855,
+      "Natural compound (preclinical)"
+    ],
+    [
+      "Resveratrol",
+      0.9025,
+      "Natural compound (preclinical)"
+    ],
+    [
+      "Dasatinib",
+      1.35375,
+      "Senolytic (FDA-approved for cancer)"
+    ],
+    [
+      "Triamcinolone",
+      0.9025,
+      "Corticosteroid (approved)"
+    ],
+    [
+      "Hyaluronic acid",
+      1.35375,
+      "Viscosupplementation (approved)"
+    ]
+  ],
+  "positive_mean_score": 1.0694117647058823,
+  "negative_mean_score": 1.2825,
+  "auroc": 0.7058823529411765,
+  "total_druggable_gaps": 804,
+  "total_druggable_gap_raw_candidate_rows": 804,
+  "unique_valid_druggable_gap_genes": 540,
+  "druggable_gap_recall": 0.875,
+  "druggable_gaps_true_positives": [
+    "LOXL2",
+    "FERMT2",
+    "FRZB",
+    "PTHLH",
+    "IHH",
+    "SOX11",
+    "GDF5"
+  ],
+  "druggable_gaps_coverage_missing": [
+    "DKK1"
+  ],
+  "total_kg_drugs": 688
+}
