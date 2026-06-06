@@ -1,0 +1,530 @@
+{
+  "aggregate": {
+    "benchmark": "dual-annotation consensus",
+    "llm_enabled": false,
+    "llm_model": "graph-only",
+    "mean_entity_recall": 0.5379365079365079,
+    "mean_core_entity_recall": 0.5066666666666666,
+    "total_pmids_cited": 0,
+    "pmids_from_evidence": 219,
+    "pmids_fabricated": 0,
+    "mean_paths": 10.0,
+    "mean_quality": 3.0,
+    "pass_at_50": 9,
+    "total_questions": 10
+  },
+  "per_question": [
+    {
+      "question": "What drugs target MMP13 for osteoarthritis treatment?",
+      "query_type": "drug_repurposing",
+      "difficulty": "easy",
+      "paths_found": 10,
+      "top_path_score": 6.4125,
+      "entity_recall": 0.8,
+      "core_entity_recall": 0.6666666666666666,
+      "expected_entities": [
+        "MMP13",
+        "Doxycycline",
+        "Kartogenin",
+        "Osteoarthritis",
+        "matrix metalloproteinases"
+      ],
+      "expected_core_entities": [
+        "MMP13",
+        "Doxycycline",
+        "Kartogenin"
+      ],
+      "entities_found": [
+        "MMP13",
+        "Doxycycline",
+        "Osteoarthritis",
+        "matrix metalloproteinases"
+      ],
+      "entities_missed": [
+        "Kartogenin"
+      ],
+      "core_entities_found": [
+        "MMP13",
+        "Doxycycline"
+      ],
+      "core_entities_missed": [
+        "Kartogenin"
+      ],
+      "pmids_cited": 0,
+      "pmids_from_evidence": 5,
+      "pmids_fabricated": 0,
+      "fabricated_list": [],
+      "has_answer": true,
+      "answer_quality": 4,
+      "elapsed_sec": 0.7240819931030273,
+      "tokens_used": 0
+    },
+    {
+      "question": "Which genes are associated with cartilage matrix degradation in OA?",
+      "query_type": "target_discovery",
+      "difficulty": "easy",
+      "paths_found": 10,
+      "top_path_score": 1.9,
+      "entity_recall": 0.7142857142857143,
+      "core_entity_recall": 0.6,
+      "expected_entities": [
+        "MMP13",
+        "ADAMTS4",
+        "ADAMTS5",
+        "COL2A1",
+        "ACAN",
+        "cartilage matrix degradation",
+        "Osteoarthritis"
+      ],
+      "expected_core_entities": [
+        "MMP13",
+        "ADAMTS4",
+        "ADAMTS5",
+        "COL2A1",
+        "ACAN"
+      ],
+      "entities_found": [
+        "ADAMTS4",
+        "ADAMTS5",
+        "COL2A1",
+        "cartilage matrix degradation",
+        "Osteoarthritis"
+      ],
+      "entities_missed": [
+        "MMP13",
+        "ACAN"
+      ],
+      "core_entities_found": [
+        "ADAMTS4",
+        "ADAMTS5",
+        "COL2A1"
+      ],
+      "core_entities_missed": [
+        "MMP13",
+        "ACAN"
+      ],
+      "pmids_cited": 0,
+      "pmids_from_evidence": 7,
+      "pmids_fabricated": 0,
+      "fabricated_list": [],
+      "has_answer": true,
+      "answer_quality": 3,
+      "elapsed_sec": 0.031012773513793945,
+      "tokens_used": 0
+    },
+    {
+      "question": "What is the role of SOX9 in osteoarthritis?",
+      "query_type": "mechanism_explanation",
+      "difficulty": "easy",
+      "paths_found": 10,
+      "top_path_score": 9.975,
+      "entity_recall": 0.5,
+      "core_entity_recall": 0.6666666666666666,
+      "expected_entities": [
+        "SOX9",
+        "COL2A1",
+        "ACAN",
+        "chondrocytes",
+        "cartilage matrix synthesis",
+        "Osteoarthritis"
+      ],
+      "expected_core_entities": [
+        "SOX9",
+        "COL2A1",
+        "ACAN"
+      ],
+      "entities_found": [
+        "SOX9",
+        "COL2A1",
+        "Osteoarthritis"
+      ],
+      "entities_missed": [
+        "ACAN",
+        "chondrocytes",
+        "cartilage matrix synthesis"
+      ],
+      "core_entities_found": [
+        "SOX9",
+        "COL2A1"
+      ],
+      "core_entities_missed": [
+        "ACAN"
+      ],
+      "pmids_cited": 0,
+      "pmids_from_evidence": 6,
+      "pmids_fabricated": 0,
+      "fabricated_list": [],
+      "has_answer": true,
+      "answer_quality": 3,
+      "elapsed_sec": 0.6343448162078857,
+      "tokens_used": 0
+    },
+    {
+      "question": "Find druggable targets in OA that have no known drugs.",
+      "query_type": "druggable_gap",
+      "difficulty": "medium",
+      "paths_found": 10,
+      "top_path_score": 2.375,
+      "entity_recall": 0.5,
+      "core_entity_recall": 0.3333333333333333,
+      "expected_entities": [
+        "FERMT2",
+        "GDF5",
+        "FRZB",
+        "COMP",
+        "ADAMTS5",
+        "Osteoarthritis"
+      ],
+      "expected_core_entities": [
+        "FERMT2",
+        "GDF5",
+        "FRZB"
+      ],
+      "entities_found": [
+        "GDF5",
+        "COMP",
+        "Osteoarthritis"
+      ],
+      "entities_missed": [
+        "FERMT2",
+        "FRZB",
+        "ADAMTS5"
+      ],
+      "core_entities_found": [
+        "GDF5"
+      ],
+      "core_entities_missed": [
+        "FERMT2",
+        "FRZB"
+      ],
+      "pmids_cited": 0,
+      "pmids_from_evidence": 10,
+      "pmids_fabricated": 0,
+      "fabricated_list": [],
+      "has_answer": true,
+      "answer_quality": 3,
+      "elapsed_sec": 0.059771060943603516,
+      "tokens_used": 0
+    },
+    {
+      "question": "Which signaling pathways connect drugs to OA disease genes?",
+      "query_type": "pathway_analysis",
+      "difficulty": "medium",
+      "paths_found": 10,
+      "top_path_score": 1.805,
+      "entity_recall": 0.5,
+      "core_entity_recall": 0.2,
+      "expected_entities": [
+        "ECM organization",
+        "collagen degradation",
+        "Wnt signaling",
+        "TGF-beta signaling",
+        "cellular senescence",
+        "mTOR signaling",
+        "MMP13",
+        "COL2A1",
+        "ACAN",
+        "Osteoarthritis"
+      ],
+      "expected_core_entities": [
+        "ECM organization",
+        "collagen degradation",
+        "Wnt signaling",
+        "TGF-beta signaling",
+        "cellular senescence"
+      ],
+      "entities_found": [
+        "cellular senescence",
+        "MMP13",
+        "COL2A1",
+        "ACAN",
+        "Osteoarthritis"
+      ],
+      "entities_missed": [
+        "ECM organization",
+        "collagen degradation",
+        "Wnt signaling",
+        "TGF-beta signaling",
+        "mTOR signaling"
+      ],
+      "core_entities_found": [
+        "cellular senescence"
+      ],
+      "core_entities_missed": [
+        "ECM organization",
+        "collagen degradation",
+        "Wnt signaling",
+        "TGF-beta signaling"
+      ],
+      "pmids_cited": 0,
+      "pmids_from_evidence": 0,
+      "pmids_fabricated": 0,
+      "fabricated_list": [],
+      "has_answer": true,
+      "answer_quality": 3,
+      "elapsed_sec": 0.614569902420044,
+      "tokens_used": 0
+    },
+    {
+      "question": "How does mTOR signaling relate to osteoarthritis and what drugs target this pathway?",
+      "query_type": "mechanism_explanation",
+      "difficulty": "medium",
+      "paths_found": 10,
+      "top_path_score": 7.290000000000001,
+      "entity_recall": 0.6666666666666666,
+      "core_entity_recall": 0.75,
+      "expected_entities": [
+        "MTOR",
+        "mTOR signaling",
+        "Rapamycin",
+        "autophagy",
+        "chondrocytes",
+        "Osteoarthritis"
+      ],
+      "expected_core_entities": [
+        "MTOR",
+        "mTOR signaling",
+        "Rapamycin",
+        "autophagy"
+      ],
+      "entities_found": [
+        "MTOR",
+        "mTOR signaling",
+        "Rapamycin",
+        "Osteoarthritis"
+      ],
+      "entities_missed": [
+        "autophagy",
+        "chondrocytes"
+      ],
+      "core_entities_found": [
+        "MTOR",
+        "mTOR signaling",
+        "Rapamycin"
+      ],
+      "core_entities_missed": [
+        "autophagy"
+      ],
+      "pmids_cited": 0,
+      "pmids_from_evidence": 1,
+      "pmids_fabricated": 0,
+      "fabricated_list": [],
+      "has_answer": true,
+      "answer_quality": 3,
+      "elapsed_sec": 0.7084670066833496,
+      "tokens_used": 0
+    },
+    {
+      "question": "What drugs could simultaneously address cartilage matrix synthesis and senescence in OA?",
+      "query_type": "drug_repurposing",
+      "difficulty": "hard",
+      "paths_found": 10,
+      "top_path_score": 2.7075,
+      "entity_recall": 0.5,
+      "core_entity_recall": 0.25,
+      "expected_entities": [
+        "Isoginkgetin",
+        "Kartogenin",
+        "Dasatinib",
+        "Quercetin",
+        "cartilage matrix synthesis",
+        "cellular senescence",
+        "SASP",
+        "SOX9",
+        "MMP13",
+        "Osteoarthritis"
+      ],
+      "expected_core_entities": [
+        "Isoginkgetin",
+        "Kartogenin",
+        "cartilage matrix synthesis",
+        "cellular senescence"
+      ],
+      "entities_found": [
+        "Dasatinib",
+        "cartilage matrix synthesis",
+        "SOX9",
+        "MMP13",
+        "Osteoarthritis"
+      ],
+      "entities_missed": [
+        "Isoginkgetin",
+        "Kartogenin",
+        "Quercetin",
+        "cellular senescence",
+        "SASP"
+      ],
+      "core_entities_found": [
+        "cartilage matrix synthesis"
+      ],
+      "core_entities_missed": [
+        "Isoginkgetin",
+        "Kartogenin",
+        "cellular senescence"
+      ],
+      "pmids_cited": 0,
+      "pmids_from_evidence": 60,
+      "pmids_fabricated": 0,
+      "fabricated_list": [],
+      "has_answer": true,
+      "answer_quality": 3,
+      "elapsed_sec": 0.6182980537414551,
+      "tokens_used": 0
+    },
+    {
+      "question": "Which OA-associated genes in the WNT pathway lack known drugs?",
+      "query_type": "druggable_gap",
+      "difficulty": "medium",
+      "paths_found": 10,
+      "top_path_score": 2.375,
+      "entity_recall": 0.14285714285714285,
+      "core_entity_recall": 0.0,
+      "expected_entities": [
+        "WNT3A",
+        "WNT5A",
+        "FRZB",
+        "CTNNB1",
+        "DKK1",
+        "Wnt signaling",
+        "Osteoarthritis"
+      ],
+      "expected_core_entities": [
+        "WNT3A",
+        "WNT5A",
+        "FRZB"
+      ],
+      "entities_found": [
+        "Osteoarthritis"
+      ],
+      "entities_missed": [
+        "WNT3A",
+        "WNT5A",
+        "FRZB",
+        "CTNNB1",
+        "DKK1",
+        "Wnt signaling"
+      ],
+      "core_entities_found": [],
+      "core_entities_missed": [
+        "WNT3A",
+        "WNT5A",
+        "FRZB"
+      ],
+      "pmids_cited": 0,
+      "pmids_from_evidence": 10,
+      "pmids_fabricated": 0,
+      "fabricated_list": [],
+      "has_answer": true,
+      "answer_quality": 2,
+      "elapsed_sec": 0.044516801834106445,
+      "tokens_used": 0
+    },
+    {
+      "question": "What evidence supports IL-1beta as a therapeutic target in OA?",
+      "query_type": "mechanism_explanation",
+      "difficulty": "medium",
+      "paths_found": 10,
+      "top_path_score": 2.7075,
+      "entity_recall": 0.5,
+      "core_entity_recall": 0.6,
+      "expected_entities": [
+        "IL1B",
+        "Anakinra",
+        "IL-1RA",
+        "NF-kB signaling",
+        "MMP13",
+        "SOX9",
+        "NLRP3",
+        "Osteoarthritis"
+      ],
+      "expected_core_entities": [
+        "IL1B",
+        "Anakinra",
+        "NF-kB signaling",
+        "MMP13",
+        "SOX9"
+      ],
+      "entities_found": [
+        "IL1B",
+        "MMP13",
+        "SOX9",
+        "Osteoarthritis"
+      ],
+      "entities_missed": [
+        "Anakinra",
+        "IL-1RA",
+        "NF-kB signaling",
+        "NLRP3"
+      ],
+      "core_entities_found": [
+        "IL1B",
+        "MMP13",
+        "SOX9"
+      ],
+      "core_entities_missed": [
+        "Anakinra",
+        "NF-kB signaling"
+      ],
+      "pmids_cited": 0,
+      "pmids_from_evidence": 60,
+      "pmids_fabricated": 0,
+      "fabricated_list": [],
+      "has_answer": true,
+      "answer_quality": 3,
+      "elapsed_sec": 0.6120519638061523,
+      "tokens_used": 0
+    },
+    {
+      "question": "Which FDA-approved drugs show evidence for OA repurposing?",
+      "query_type": "drug_repurposing",
+      "difficulty": "hard",
+      "paths_found": 10,
+      "top_path_score": 2.7075,
+      "entity_recall": 0.5555555555555556,
+      "core_entity_recall": 1.0,
+      "expected_entities": [
+        "Rapamycin",
+        "Dasatinib",
+        "Doxycycline",
+        "Quercetin",
+        "Metformin",
+        "mTOR signaling",
+        "cellular senescence",
+        "matrix metalloproteinases",
+        "Osteoarthritis"
+      ],
+      "expected_core_entities": [
+        "Rapamycin",
+        "Dasatinib",
+        "Doxycycline"
+      ],
+      "entities_found": [
+        "Rapamycin",
+        "Dasatinib",
+        "Doxycycline",
+        "matrix metalloproteinases",
+        "Osteoarthritis"
+      ],
+      "entities_missed": [
+        "Quercetin",
+        "Metformin",
+        "mTOR signaling",
+        "cellular senescence"
+      ],
+      "core_entities_found": [
+        "Rapamycin",
+        "Dasatinib",
+        "Doxycycline"
+      ],
+      "core_entities_missed": [],
+      "pmids_cited": 0,
+      "pmids_from_evidence": 60,
+      "pmids_fabricated": 0,
+      "fabricated_list": [],
+      "has_answer": true,
+      "answer_quality": 3,
+      "elapsed_sec": 0.36723899841308594,
+      "tokens_used": 0
+    }
+  ]
+}

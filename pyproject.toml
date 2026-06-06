@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cartikg"
+version = "0.1.0"
+description = "Cartilage Knowledge Graph + LLM Reasoning Engine for OA Drug Repurposing"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Yi Zhang"}
+]
+keywords = ["osteoarthritis", "knowledge-graph", "drug-repurposing", "cartilage", "graphrag"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    "kuzu>=0.6.0",
+    "networkx>=3.0",
+    "numpy>=1.24",
+    "biopython>=1.83",
+    "pandas>=2.0",
+    "pyyaml>=6.0",
+    "tqdm>=4.65",
+    "click>=8.1",
+    "rich>=13.0",
+    "requests>=2.28",
+]
+
+[project.optional-dependencies]
+cloud = ["anthropic>=0.30", "groq>=0.8", "openai>=1.0"]
+local = ["llama-cpp-python>=0.2"]
+ui = ["streamlit>=1.30"]
+embeddings = ["lancedb>=0.6", "sentence-transformers>=2.2", "pyarrow>=14.0"]
+full = ["cartikg[cloud,local,ui,embeddings]", "drugbank-xml-parser>=0.1"]
+dev = ["cartikg[full]", "pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.3"]
+
+[project.scripts]
+cartikg = "cartikg.cli.main:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

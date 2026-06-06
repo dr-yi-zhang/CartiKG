@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Kuzu database
+*.kuzu
+*.kuzu.wal
+*.kuzu.lock
+
+# Cache
+*.sqlite
+pubmed_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Manuscript (maintained outside package)
+manuscript/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
