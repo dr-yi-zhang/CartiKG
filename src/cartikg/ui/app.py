@@ -81,7 +81,7 @@ def main():
     # Sidebar footer (below navigation)
     st.sidebar.markdown("---")
     st.sidebar.markdown("*Target discovery & drug repurposing for osteoarthritis*")
-    st.sidebar.markdown("v0.1.0 | [GitHub](https://github.com/dr-yi-zhang/CartiKG)")
+    st.sidebar.markdown("v0.1.1 | [GitHub](https://github.com/dr-yi-zhang/CartiKG)")
 
     pg.run()
 
