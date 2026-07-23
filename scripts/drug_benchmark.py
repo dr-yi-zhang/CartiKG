@@ -56,6 +56,8 @@ NEGATIVE_CONTROLS = [
     "Clopidogrel", "Pantoprazole", "Montelukast",
 ]
 
+MIN_NEGATIVE_CONTROLS_FOR_AUROC = 5
+
 # Drug name normalization: maps benchmark drug names to KG drug name substrings
 KG_DRUG_NAME_MAP = {
     "Ketorolac": ["ketorolac", "torolac"],
@@ -188,8 +190,9 @@ def run_benchmark():
         # Rank statistics
         ranks = []
         for rec in recovered:
+            resolved_name = rec.get("matched_as", rec["name"])
             for rank, (name, score) in enumerate(all_drugs_ranked, 1):
-                if name.lower() == rec["name"].lower():
+                if name.lower() == resolved_name.lower():
                     ranks.append(rank)
                     break
             else:
@@ -232,24 +235,40 @@ def run_benchmark():
             neg_scores.append(drug_scores[drug_name])
 
     pos_scores = [r["score"] for r in recovered]
+    pos_mean = sum(pos_scores) / len(pos_scores) if pos_scores else None
+    neg_mean = sum(neg_scores) / len(neg_scores) if neg_scores else None
+    enrichment_ratio = (
+        pos_mean / neg_mean
+        if pos_mean is not None and neg_mean not in (None, 0)
+        else None
+    )
+    effect_size = None
+    auroc_reason = None
 
     if pos_scores and neg_scores:
-        pos_mean = sum(pos_scores) / len(pos_scores)
-        neg_mean = sum(neg_scores) / len(neg_scores)
         print(f"  Known OA drugs: mean score = {pos_mean:.4f} (n={len(pos_scores)})")
         print(f"  Negative controls: mean score = {neg_mean:.4f} (n={len(neg_scores)})")
-        print(f"  Enrichment ratio: {pos_mean/neg_mean:.2f}x")
+        print(f"  Negative-control KG coverage: {len(neg_scores)}/{len(NEGATIVE_CONTROLS)}")
+        print(f"  Descriptive mean-score ratio: {enrichment_ratio:.2f}x")
 
-        # Mann-Whitney U-like comparison
-        combined = [(s, "pos") for s in pos_scores] + [(s, "neg") for s in neg_scores]
-        combined.sort(key=lambda x: -x[0])
-        pos_ranks_sum = sum(i + 1 for i, (_, label) in enumerate(combined) if label == "pos")
-        n_pos = len(pos_scores)
-        n_neg = len(neg_scores)
-        U = pos_ranks_sum - n_pos * (n_pos + 1) / 2
-        max_U = n_pos * n_neg
-        effect_size = U / max_U if max_U > 0 else 0.5
-        print(f"  Approximate AUROC: {effect_size:.3f}")
+        if len(neg_scores) >= MIN_NEGATIVE_CONTROLS_FOR_AUROC:
+            pairwise_points = sum(
+                1.0 if pos > neg else 0.5 if pos == neg else 0.0
+                for pos in pos_scores
+                for neg in neg_scores
+            )
+            effect_size = pairwise_points / (len(pos_scores) * len(neg_scores))
+            print(f"  Pairwise AUROC: {effect_size:.3f}")
+        else:
+            auroc_reason = (
+                f"Only {len(neg_scores)} of {len(NEGATIVE_CONTROLS)} prespecified "
+                "negative controls had OA paths in the KG; at least "
+                f"{MIN_NEGATIVE_CONTROLS_FOR_AUROC} are required for this benchmark."
+            )
+            print(f"  AUROC not estimated: {auroc_reason}")
+    else:
+        auroc_reason = "Positive or negative comparison scores were unavailable."
+        print(f"  AUROC not estimated: {auroc_reason}")
 
     # --- Benchmark 3: Top-K precision for drug repurposing ---
     print("\n" + "-" * 40)
@@ -355,11 +374,20 @@ def run_benchmark():
         for gene, evidence in false_positives:
             print(f"      {gene}: {evidence}")
 
-    # Compute recall on evaluable targets
-    evaluable = len(true_positives) + len(kg_coverage_gaps)
-    gap_recall = len(true_positives) / evaluable if evaluable > 0 else 0
+    # Coverage includes expected targets missing because the KG lacks an OA edge.
+    expected_gap_target_count = len(true_positives) + len(kg_coverage_gaps)
+    expected_gap_target_coverage = (
+        len(true_positives) / expected_gap_target_count
+        if expected_gap_target_count > 0
+        else None
+    )
 
-    print(f"\n  Druggable gap recall (among expected gaps with OA edges): {gap_recall:.1%} ({len(true_positives)}/{evaluable})")
+    if expected_gap_target_coverage is not None:
+        print(
+            "\n  Prespecified expected-gap target coverage: "
+            f"{expected_gap_target_coverage:.1%} "
+            f"({len(true_positives)}/{expected_gap_target_count})"
+        )
     if kg_coverage_gaps:
         print(f"  Note: {len(kg_coverage_gaps)} expected gaps missed due to missing OA")
         print(f"  disease-association edges in the KG (not a gap-detection failure).")
@@ -380,9 +408,24 @@ def run_benchmark():
     print("Benchmark Summary")
     print("=" * 70)
     print(f"  1. Known drug recovery:     {recovery_rate:.1%} ({len(recovered)}/{len(KNOWN_OA_DRUGS)})")
-    if pos_scores and neg_scores:
+    if effect_size is not None:
         print(f"  2. Enrichment vs negative:  {effect_size:.3f} AUROC")
-    print(f"  3. Druggable gaps:          {unique_valid_gaps} unique valid genes ({raw_gap_rows} raw rows), {len(true_positives)}/{evaluable} expected gaps recaptured ({gap_recall:.1%} recall)")
+    else:
+        print(
+            "  2. Negative controls:       "
+            f"AUROC not estimated ({len(neg_scores)}/{len(NEGATIVE_CONTROLS)} represented)"
+        )
+    coverage_text = (
+        f"{expected_gap_target_coverage:.1%}"
+        if expected_gap_target_coverage is not None
+        else "not estimated"
+    )
+    print(
+        f"  3. Druggable gaps:          {unique_valid_gaps} unique valid genes "
+        f"({raw_gap_rows} raw rows), {len(true_positives)}/"
+        f"{expected_gap_target_count} prespecified expected-gap targets found "
+        f"({coverage_text} coverage)"
+    )
 
     # Save results
     results = {
@@ -391,13 +434,22 @@ def run_benchmark():
         "total_known_drugs": len(KNOWN_OA_DRUGS),
         "not_recovered": not_recovered,
         "recovered_drugs": [(r["name"], r["score"], r["category"]) for r in recovered],
-        "positive_mean_score": sum(pos_scores)/len(pos_scores) if pos_scores else 0,
-        "negative_mean_score": sum(neg_scores)/len(neg_scores) if neg_scores else 0,
-        "auroc": effect_size if pos_scores and neg_scores else None,
+        "positive_score_count": len(pos_scores),
+        "positive_mean_score": pos_mean,
+        "negative_controls_total": len(NEGATIVE_CONTROLS),
+        "negative_controls_represented": len(neg_scores),
+        "negative_control_coverage": len(neg_scores) / len(NEGATIVE_CONTROLS),
+        "negative_mean_score": neg_mean,
+        "descriptive_mean_score_ratio": enrichment_ratio,
+        "auroc": effect_size,
+        "auroc_status": "estimated" if effect_size is not None else "not_estimated",
+        "auroc_reason": auroc_reason,
         "total_druggable_gaps": raw_gap_rows,
         "total_druggable_gap_raw_candidate_rows": raw_gap_rows,
         "unique_valid_druggable_gap_genes": unique_valid_gaps,
-        "druggable_gap_recall": gap_recall if evaluable > 0 else None,
+        "expected_gap_targets_total": expected_gap_target_count,
+        "expected_gap_targets_found": len(true_positives),
+        "expected_gap_target_coverage": expected_gap_target_coverage,
         "druggable_gaps_true_positives": [t[0] for t in true_positives],
         "druggable_gaps_coverage_missing": [t[0] for t in kg_coverage_gaps],
         "total_kg_drugs": n_total,
