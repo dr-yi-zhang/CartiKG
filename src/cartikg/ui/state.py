@@ -14,7 +14,7 @@ from ..reasoning import GraphRAG
 def get_kuzu_store():
     """Get or initialize the Kuzu graph store."""
     path = kuzu_path()
-    store = KuzuStore(path)
+    store = KuzuStore(path, read_only=True)
     if not store.exists():
         st.error(
             "Knowledge graph not found. Please run `cartikg build --demo` or "
@@ -53,4 +53,5 @@ def get_graphrag(use_llm: bool = False):
     except Exception:
         pass
 
-    return GraphRAG(store=store, vector_store=vector_store, embedder=embedder, llm=llm)
+    return GraphRAG(store=store, vector_store=vector_store, embedder=embedder, llm=llm,
+                    include_target_evidence=True)

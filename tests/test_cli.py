@@ -25,4 +25,4 @@ def test_serve_reports_missing_streamlit(monkeypatch, tmp_path):
     assert result.exit_code == 1
     assert "Streamlit is not installed" in result.output
     assert "cartikg[ui]" in result.output
-    assert '"streamlit>=1.30"' in result.output
+    assert '"streamlit>=1.36"' in result.output

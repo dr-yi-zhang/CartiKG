@@ -6,6 +6,7 @@ import click
 import importlib.util
 from pathlib import Path
 
+from .. import __version__
 from ..data.paths import data_dir, kuzu_path
 
 
@@ -18,16 +19,8 @@ def _resolve_kg_path(kg_path: str | None) -> Path:
     return kuzu_path()
 
 
-def _get_version() -> str:
-    try:
-        from importlib.metadata import version
-        return version("cartikg")
-    except Exception:
-        return "0.1.1"
-
-
 @click.group()
-@click.version_option(version=_get_version(), prog_name="cartikg")
+@click.version_option(version=__version__, prog_name="cartikg")
 @click.option("--kg-path", default=None, metavar="PATH",
               help="Path to the Kuzu knowledge graph directory (default: ~/.cache/cartikg/cartikg.kuzu). "
                    "Also settable via CARTIKG_KG_PATH environment variable.")
@@ -42,7 +35,7 @@ def cli(ctx, kg_path):
 
 
 # Default download URL for the pre-built KG.
-# CARTIKG_DOWNLOAD_URL can override this, for example for Zenodo mirrors.
+# CARTIKG_DOWNLOAD_URL can override this for a mirror.
 _CARTIKG_DOWNLOAD_URL = os.getenv(
     "CARTIKG_DOWNLOAD_URL",
     "https://github.com/dr-yi-zhang/CartiKG/releases/download/v0.1.0/"
@@ -116,10 +109,11 @@ def build(ctx, demo: bool, full: bool, clean: bool, pubmed_max: int, llm_backend
         source="MeSH",
     )
     builder.merge_disease(
-        disease_id="MESH:D000072099",
+        # A local phenotype, not the MeSH descriptor for Serrate-Jagged proteins.
+        disease_id="CARTIKG:cartilage_degeneration",
         name="cartilage degeneration",
         category="cartilage_degeneration",
-        source="MeSH",
+        source="cartikg_core",
     )
     click.echo("Added disease nodes.")
 
@@ -619,17 +613,14 @@ def extract(ctx, pubmed_max: int, llm_backend: str, output: str | None,
 
 
 @cli.command()
-@click.option("--url", default=None, help="Custom download URL (overrides default Zenodo release).")
+@click.option("--url", default=None, help="Custom download URL (overrides default GitHub Release).")
 @click.option("--force", is_flag=True, help="Re-download even if KG already exists.")
 @click.pass_context
 def download(ctx, url: str | None, force: bool):
     """Download the pre-built CartiKG knowledge graph.
 
-    Fetches the paper-ready KG (17,907 entities, 74,359 relationships, PMID evidence where available)
-    from the official Zenodo release. No API keys, no build time, no PubMed extraction
-    -- just download, unzip, and start querying.
-
-    If a pre-built KG is not yet published, use 'cartikg build --demo' instead.
+    Fetches the v0.1.0 KG (17,907 entities, 74,359 relationships) from GitHub
+    Releases. No API key or literature extraction is required.
     """
     import zipfile
     import shutil
@@ -641,7 +632,7 @@ def download(ctx, url: str | None, force: bool):
     if not download_url:
         click.echo("No official download URL configured yet.")
         click.echo("")
-        click.echo("Options until the Zenodo release is published:")
+        click.echo("Other options:")
         click.echo("  1. cartikg build --demo     Fast offline build with curated data (~40s)")
         click.echo("  2. cartikg build --full     Full PubMed + LLM pipeline (needs API key)")
         click.echo("  3. cartikg download --url <URL>   Download from a custom URL")
@@ -729,7 +720,8 @@ def query(ctx, question: str, llm: bool, max_paths: int):
     from ..reasoning import GraphRAG
 
     kg_path = _resolve_kg_path(ctx.obj.get("kg_path")) if ctx.obj else kuzu_path()
-    store = KuzuStore(kg_path)
+    store = KuzuStore(kg_path, read_only=True)
+    ctx.call_on_close(store.close)
     if not store.exists():
         click.echo("Knowledge graph not found. Try:\n  cartikg build --demo    (fast, local, no API)\n  cartikg download        (pre-built paper-ready KG)", err=True)
         sys.exit(1)
@@ -753,7 +745,7 @@ def query(ctx, question: str, llm: bool, max_paths: int):
             click.echo("No LLM backend available. Running graph-only evidence search.")
 
     from ..llm.base import MockBackend
-    graphrag = GraphRAG(store=store, llm=llm_backend or MockBackend())
+    graphrag = GraphRAG(store=store, llm=llm_backend or MockBackend(), include_target_evidence=True)
     answer = graphrag.answer(question)
 
     click.echo(f"\n{'='*60}")
@@ -769,7 +761,55 @@ def query(ctx, question: str, llm: bool, max_paths: int):
             )
             click.echo(f"  [{path.score:.3f}] {path_str}")
             if path.pmids:
-                click.echo(f"       PMIDs: {', '.join(path.pmids)}")
+                label = "Gene-disease PMIDs" if path.ranking_family == "2hop_primary" else "PMIDs"
+                click.echo(f"       {label}: {', '.join(path.pmids)}")
+            for row in path.target_evidence:
+                if row["target_pmid"]:
+                    click.echo(f"       Target source: {row['gene_symbol']} ({row['action']}) "
+                               f"PMID:{row['target_pmid']} [{row['status']}]")
+
+
+@cli.command()
+@click.option("--drug", help="Drug name (substring) or exact graph ID.")
+@click.option("--gene", help="Gene symbol or exact graph ID.")
+@click.option("--pmid", help="Recovered target-step PMID.")
+@click.option("--json", "as_json", is_flag=True, help="Return machine-readable targeting rows.")
+@click.pass_context
+def evidence(ctx, drug, gene, pmid, as_json):
+    """Look up retrospective target sources without running an LLM."""
+    import json
+    from ..graph import GraphTraversal, KuzuStore
+
+    if not any((drug, gene, pmid)):
+        raise click.UsageError("Specify --drug, --gene or --pmid.")
+    if pmid and not pmid.isdigit():
+        raise click.BadParameter("Expected a numeric PMID.", param_hint="--pmid")
+    store = KuzuStore(_resolve_kg_path(ctx.obj.get("kg_path")), read_only=True)
+    if not store.exists():
+        raise click.ClickException("Knowledge graph not found. Run cartikg download first.")
+    with store:
+        rows = GraphTraversal(store).target_evidence()
+    if any(r["status"] in {"incompatible_graph", "index_unavailable"} for r in rows):
+        click.echo("No compatible target source index. No recovered links attached.", err=True)
+    matches = [
+        r for r in rows
+        if (not pmid or r["target_pmid"] == pmid)
+        and (not drug or drug == r["drug_id"] or drug.casefold() in (r["drug_name"] or "").casefold())
+        and (not gene or gene == r["gene_id"] or gene.casefold() == (r["gene_symbol"] or "").casefold())
+    ]
+    if as_json:
+        click.echo(json.dumps(matches, ensure_ascii=False))
+    elif not matches:
+        click.echo("No matching target rows.")
+    else:
+        click.echo("Target-step provenance only. Not confirmation of binding or efficacy.")
+        for r in matches:
+            click.echo(f"{r['drug_name']} | {r['action']} | {r['gene_symbol']} | "
+                       f"{r['source']} | {r['status']}")
+            if r["target_pmid"]:
+                click.echo(f"  PMID:{r['target_pmid']}  {r['target_url']}")
+            if r["target_excerpt"]:
+                click.echo("  " + r["target_excerpt"])
 
 
 @cli.command()
@@ -792,7 +832,7 @@ def serve(ctx):
         )
         click.echo("", err=True)
         click.echo("If CartiKG is already installed, this is also sufficient:", err=True)
-        click.echo('  python -m pip install "streamlit>=1.30"', err=True)
+        click.echo('  python -m pip install "streamlit>=1.36"', err=True)
         raise SystemExit(1)
 
     click.echo(f"🦴 Starting CartiKG web interface...")

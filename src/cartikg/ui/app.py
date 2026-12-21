@@ -18,6 +18,8 @@ importlib.import_module("cartikg.ui")
 
 import streamlit as st
 
+from .. import __version__
+
 _ASSET_DIR = Path(__file__).resolve().parents[1] / "assets"
 _ICON_PATH = _ASSET_DIR / "cartikg_icon_256.png"
 _LOGO_PATH = _ASSET_DIR / "cartikg_logo.png"
@@ -81,7 +83,7 @@ def main():
     # Sidebar footer (below navigation)
     st.sidebar.markdown("---")
     st.sidebar.markdown("*Target discovery & drug repurposing for osteoarthritis*")
-    st.sidebar.markdown("v0.1.1 | [GitHub](https://github.com/dr-yi-zhang/CartiKG)")
+    st.sidebar.markdown(f"v{__version__} | [GitHub](https://github.com/dr-yi-zhang/CartiKG)")
 
     pg.run()
 

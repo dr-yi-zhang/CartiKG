@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """Paper case studies for CartiKG.
 
-Run after `cartikg build --full` to generate results for the manuscript.
+Use --read-only --no-llm with the downloaded graph for offline analysis.
 """
+import argparse
+import json
 import sys
+from dataclasses import asdict
 from pathlib import Path
 
 # Ensure cartikg is on the path
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from cartikg.graph import KuzuStore
+from cartikg.graph.traversal import GAP_COVERAGE_STATUS, GraphTraversal
 from cartikg.reasoning import GraphRAG
-from cartikg.data.paths import kuzu_path
 from cartikg.llm.base import MockBackend
+from drug_benchmark import open_benchmark_store, write_ranking_exports
 
 
 def get_cloud_backend():
@@ -31,14 +34,16 @@ def get_cloud_backend():
     return MockBackend()
 
 
-def case_study_1_mmp13():
+def case_study_1_mmp13(store=None, use_llm=True):
     """Case Study 1: FDA-approved drugs targeting MMP13."""
+    if store is None:
+        with open_benchmark_store() as opened:
+            return case_study_1_mmp13(opened, use_llm=use_llm)
     print("=" * 60)
     print("Case Study 1: Drugs Targeting MMP13")
     print("=" * 60)
 
-    store = KuzuStore(kuzu_path())
-    llm = get_cloud_backend()
+    llm = get_cloud_backend() if use_llm else MockBackend()
     graphrag = GraphRAG(store=store, llm=llm)
 
     question = ("What FDA-approved drugs target MMP13 or other matrix metalloproteinases "
@@ -46,7 +51,7 @@ def case_study_1_mmp13():
 
     answer = graphrag.answer(question)
     print(f"\nQuestion: {question}")
-    print(f"\nAnswer (LLM synthesized, {answer.tokens_used} tokens, ${answer.cost_usd:.4f}):")
+    print(f"\nAnswer (LLM={answer.has_llm}, {answer.tokens_used} tokens, ${answer.cost_usd:.4f}):")
     print(answer.summary)
     print(f"\nEvidence paths found: {len(answer.paths)}")
     for i, path in enumerate(answer.paths[:5]):
@@ -57,22 +62,23 @@ def case_study_1_mmp13():
         print(f"  [{path.score:.3f}] {path_str}")
         if path.pmids:
             print(f"       PMIDs: {', '.join(path.pmids)}")
+    return asdict(answer)
 
 
-def case_study_2_druggable_gaps():
-    """Case Study 2: Druggable gap analysis."""
+def case_study_2_druggable_gaps(store=None):
+    """Case Study 2: Genes with no recorded targeting edge in current graph."""
+    if store is None:
+        with open_benchmark_store() as opened:
+            return case_study_2_druggable_gaps(opened)
     print("\n" + "=" * 60)
-    print("Case Study 2: Druggable Gap Analysis")
+    print("Case Study 2: Graph Coverage-Gap Analysis")
     print("=" * 60)
 
-    store = KuzuStore(kuzu_path())
-    traversal = store.traversal if hasattr(store, 'traversal') else None
-    from cartikg.graph.traversal import GraphTraversal
     traversal = GraphTraversal(store)
 
     gaps = traversal.find_druggable_gaps("osteoarthritis")
-    print(f"\nDruggable gaps found: {len(gaps)}")
-    print("\nGenes associated with OA but with no known targeting drugs:")
+    print(f"\nGraph coverage gaps found: {len(gaps)}")
+    print(f"\nGenes associated with OA with {GAP_COVERAGE_STATUS}:")
     print("-" * 92)
     print(f"{'Gene':12s} {'OA edges':>8s} {'PPI':>6s} {'Evidence':45s} {'PMID':12s}")
     print("-" * 92)
@@ -90,16 +96,19 @@ def case_study_2_druggable_gaps():
     print(f"\nGenerated {len(hypotheses)} therapeutic hypotheses:")
     for h in hypotheses[:10]:
         print(f"  {h['gene_symbol']}: {h['strategy']}")
+    return {"gaps": gaps, "hypotheses": hypotheses, "coverage_status": GAP_COVERAGE_STATUS}
 
 
-def case_study_3_drug_ranking():
+def case_study_3_drug_ranking(store=None, use_llm=True):
     """Case Study 3: Mechanism-based drug ranking for cartilage anabolism."""
+    if store is None:
+        with open_benchmark_store() as opened:
+            return case_study_3_drug_ranking(opened, use_llm=use_llm)
     print("\n" + "=" * 60)
     print("Case Study 3: Drug Repurposing for Cartilage Anabolism")
     print("=" * 60)
 
-    store = KuzuStore(kuzu_path())
-    llm = get_cloud_backend()
+    llm = get_cloud_backend() if use_llm else MockBackend()
     graphrag = GraphRAG(store=store, llm=llm)
 
     question = ("Find drugs that could promote cartilage anabolism or prevent cartilage "
@@ -108,7 +117,7 @@ def case_study_3_drug_ranking():
 
     answer = graphrag.answer(question)
     print(f"\nQuestion: {question}")
-    print(f"\nAnswer (LLM synthesized, {answer.tokens_used} tokens, ${answer.cost_usd:.4f}):")
+    print(f"\nAnswer (LLM={answer.has_llm}, {answer.tokens_used} tokens, ${answer.cost_usd:.4f}):")
     print(answer.summary)
 
     # Also do targeted queries
@@ -117,21 +126,24 @@ def case_study_3_drug_ranking():
     q2 = "What drugs target SOX9 or modulate chondrogenesis pathways?"
     a2 = graphrag.answer(q2)
     print(f"\n{a2.summary[:500] if a2.summary else 'No results'}...")
+    return {"answer": asdict(answer), "targeted_answer": asdict(a2)}
 
 
-def case_study_4_pathway_analysis():
+def case_study_4_pathway_analysis(store=None):
     """Case Study 4: Pathway-level mechanism analysis."""
+    if store is None:
+        with open_benchmark_store() as opened:
+            return case_study_4_pathway_analysis(opened)
     print("\n" + "=" * 60)
     print("Case Study 4: Pathway Mechanism Analysis")
     print("=" * 60)
 
-    store = KuzuStore(kuzu_path())
-    from cartikg.graph.traversal import GraphTraversal
     traversal = GraphTraversal(store)
 
     # Find all pathway paths for OA
     paths = traversal.multi_hop_pathway_path("osteoarthritis")
-    print(f"\nPathway-mediated drug-disease paths: {len(paths)}")
+    print(f"\nSecondary pathway candidates: {len(paths)}")
+    print("Order: unique pathway breadth, then best descriptive path score, then canonical drug.")
 
     # Group by pathway
     from collections import Counter
@@ -142,44 +154,47 @@ def case_study_4_pathway_analysis():
 
     print("\nPathways connecting drugs to OA:")
     for pw, count in pathway_counts.most_common(10):
-        print(f"  {pw}: {count} paths")
+        print(f"  {pw}: {count} drug candidates")
+    return {"secondary_ranking": paths, "pathway_drug_counts": dict(pathway_counts)}
 
 
-def main():
-    if not kuzu_path().exists():
-        print("Knowledge graph not found. Run 'cartikg build --demo' or 'cartikg build --full' first.")
-        sys.exit(1)
-
-    print("CartiKG — Paper Case Studies")
-    print(f"Database: {kuzu_path()}")
-
-    # Show KG stats
-    store = KuzuStore(kuzu_path())
-    stats = store.stats()
-    total_nodes = sum(v for k, v in stats.items() if k.startswith("node_"))
-    total_edges = sum(v for k, v in stats.items() if k.startswith("edge_"))
-    print(f"KG: {total_nodes} nodes, {total_edges} edges\n")
-
-    try:
-        case_study_1_mmp13()
-    except Exception as e:
-        print(f"Case study 1 failed: {e}")
-
-    try:
-        case_study_2_druggable_gaps()
-    except Exception as e:
-        print(f"Case study 2 failed: {e}")
-
-    try:
-        case_study_3_drug_ranking()
-    except Exception as e:
-        print(f"Case study 3 failed: {e}")
-
-    try:
-        case_study_4_pathway_analysis()
-    except Exception as e:
-        print(f"Case study 4 failed: {e}")
+def main(kg_path=None, output_dir=None, read_only=False, use_llm=True):
+    """Run case studies; explicit output directories keep historical artifacts intact."""
+    with open_benchmark_store(kg_path, read_only) as store:
+        print("CartiKG - Paper Case Studies")
+        print(f"Database: {store.db_path}")
+        stats = store.stats()
+        total_nodes = sum(v for k, v in stats.items() if k.startswith("node_"))
+        total_edges = sum(v for k, v in stats.items() if k.startswith("edge_"))
+        print(f"KG: {total_nodes} nodes, {total_edges} edges\n")
+        results = {"schema_version": "cartikg_ranking_v1", "kg_path": str(store.db_path)}
+        for key, run in (
+            ("case_1", lambda: case_study_1_mmp13(store, use_llm)),
+            ("case_2", lambda: case_study_2_druggable_gaps(store)),
+            ("case_3", lambda: case_study_3_drug_ranking(store, use_llm)),
+            ("case_4", lambda: case_study_4_pathway_analysis(store)),
+        ):
+            try:
+                results[key] = run()
+            except Exception as exc:
+                results[key] = {"error": str(exc)}
+                print(f"{key} failed: {exc}")
+        traversal = GraphTraversal(store)
+        results["primary_ranking"] = traversal.multi_hop_drug_to_disease("osteoarthritis")
+        results["secondary_ranking"] = traversal.multi_hop_pathway_path("osteoarthritis")
+        results["ranking_interpretation"] = "Separate within-family rankings; no combined ranking."
+        if output_dir is not None:
+            write_ranking_exports(output_dir, results["primary_ranking"], results["secondary_ranking"])
+            out_path = Path(output_dir) / "case_studies_results.json"
+            with out_path.open("w", encoding="utf-8") as handle:
+                json.dump(results, handle, indent=2)
+        return results
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--kg-path", type=Path)
+    parser.add_argument("--output-dir", type=Path, help="Explicit rerun directory; omitted means no files written")
+    parser.add_argument("--read-only", action="store_true")
+    parser.add_argument("--no-llm", dest="use_llm", action="store_false")
+    main(**vars(parser.parse_args()))

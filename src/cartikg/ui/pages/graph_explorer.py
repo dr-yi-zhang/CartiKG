@@ -4,6 +4,16 @@ import streamlit as st
 import pandas as pd
 
 from ..state import get_kuzu_store
+from ..target_sources import render_target_sources
+from ...graph import GraphTraversal
+
+
+def _pick(rows, field, kind, id_field="ID"):
+    if len(rows) == 1:
+        return rows[0]
+    options = {f"{row[field] or kind} [{row[id_field]}]": row for row in rows}
+    label = st.selectbox(f"Select {kind} to explore", list(options))
+    return options[label]
 
 
 def render_graph_explorer():
@@ -20,11 +30,13 @@ def render_graph_explorer():
             ["Gene", "Drug", "Disease", "Pathway", "CellType", "GO_Term", "Publication"],
         )
     with col2:
-        search_term = st.text_input("Search by name/symbol", placeholder="e.g., SOX9")
+        search_term = st.text_input("Search by name, symbol or ID", placeholder="e.g., SOX9").strip()
 
     search_btn = st.button("🔍 Search", type="primary")
 
     if search_btn and search_term:
+        st.session_state["explorer_search"] = (entity_type, search_term)
+    if search_term and st.session_state.get("explorer_search") == (entity_type, search_term):
         try:
             with st.spinner("Searching..."):
                 if entity_type == "Gene":
@@ -32,6 +44,7 @@ def render_graph_explorer():
                         MATCH (g:Gene)
                         WHERE lower(g.symbol) CONTAINS lower($q)
                            OR lower(g.name) CONTAINS lower($q)
+                           OR lower(g.id) = lower($q)
                         RETURN g.id, g.symbol, g.name, g.chromosome, g.source
                         LIMIT 50
                     """, {"q": search_term})
@@ -46,6 +59,7 @@ def render_graph_explorer():
                         MATCH (d:Drug)
                         WHERE lower(d.name) CONTAINS lower($q)
                            OR lower(d.generic_name) CONTAINS lower($q)
+                           OR lower(d.id) = lower($q)
                         RETURN d.id, d.name, d.generic_name, d.fda_approved, d.mechanism
                         LIMIT 50
                     """, {"q": search_term})
@@ -123,37 +137,26 @@ def render_graph_explorer():
                     df = pd.DataFrame(rows)
                     st.dataframe(df, use_container_width=True, hide_index=True)
 
-                    if entity_type == "Drug" and len(rows) > 0:
-                        drug_names = [r["Name"] for r in rows if r.get("Name")]
-                        if not drug_names:
-                            drug_names = [rows[0].get("ID", "unknown")]
-                        selected_drug = st.selectbox("Select drug to explore", drug_names, key="drug_select") if len(drug_names) > 1 else drug_names[0]
+                    if entity_type == "Drug":
+                        drug = _pick(rows, "Name", "drug")
+                        selected_id = drug["ID"]
                         st.markdown("---")
-                        st.subheader(f"🔗 Connections for **{selected_drug}**")
-
-                        result_targets = store.conn.execute("""
-                            MATCH (d:Drug)-[e:DRUG_TARGETS_GENE]->(g:Gene)
-                            WHERE d.name = $name
-                            RETURN g.symbol, g.name, e.action, e.confidence
-                            ORDER BY e.confidence DESC
-                        """, {"name": selected_drug})
-                        target_rows = []
-                        while result_targets.has_next():
-                            r = result_targets.get_next()
-                            target_rows.append({
-                                "Gene": r[0], "Name": r[1], "Action": r[2],
-                                "Confidence": f"{r[3]:.2f}" if r[3] else "",
-                            })
-                        if target_rows:
-                            st.markdown("**Gene Targets:**")
-                            st.dataframe(pd.DataFrame(target_rows), use_container_width=True, hide_index=True)
+                        st.subheader(f"Connections for {drug['Name']} ({selected_id})")
+                        names = store.conn.execute("""
+                            MATCH (d:Drug {id: $id})-[e:DRUG_TARGETS_GENE]->(g:Gene)
+                            RETURN offset(id(e)), g.name
+                        """, {"id": selected_id})
+                        render_target_sources(
+                            GraphTraversal(store).target_evidence(drug_id=selected_id),
+                            key="drug_target_source", context_column=("Gene name", dict(names.get_all())),
+                        )
 
                         result_diseases = store.conn.execute("""
                             MATCH (d:Drug)-[e:DRUG_TREATS_DISEASE]->(dis:Disease)
-                            WHERE d.name = $name
+                            WHERE d.id = $id
                             RETURN dis.name, e.indication, e.confidence
                             ORDER BY e.confidence DESC
-                        """, {"name": selected_drug})
+                        """, {"id": selected_id})
                         disease_rows = []
                         while result_diseases.has_next():
                             r = result_diseases.get_next()
@@ -165,34 +168,22 @@ def render_graph_explorer():
                             st.markdown("**Treats Diseases:**")
                             st.dataframe(pd.DataFrame(disease_rows), use_container_width=True, hide_index=True)
 
-                    elif entity_type == "Gene" and len(rows) > 0:
-                        gene_symbols = [r["Symbol"] for r in rows if r.get("Symbol")]
-                        if not gene_symbols:
-                            gene_symbols = [rows[0].get("ID", "unknown")]
-                        selected_symbol = st.selectbox("Select gene to explore", gene_symbols, key="gene_select") if len(gene_symbols) > 1 else gene_symbols[0]
+                    elif entity_type == "Gene":
+                        gene = _pick(rows, "Symbol", "gene")
                         st.markdown("---")
-                        st.subheader(f"🔗 Connections for **{selected_symbol}**")
-
-                        result2 = store.conn.execute("""
-                            MATCH (d:Drug)-[e:DRUG_TARGETS_GENE]->(g:Gene {symbol: $sym})
-                            RETURN d.name, e.action, e.confidence, d.fda_approved
-                        """, {"sym": selected_symbol})
-                        drug_rows = []
-                        while result2.has_next():
-                            r = result2.get_next()
-                            drug_rows.append({
-                                "Drug": r[0], "Action": r[1],
-                                "Confidence": f"{r[2]:.2f}" if r[2] else "",
-                                "FDA Approved": "✓" if r[3] else "✗",
-                            })
-                        if drug_rows:
-                            st.markdown("**Targeted by Drugs:**")
-                            st.dataframe(pd.DataFrame(drug_rows), use_container_width=True, hide_index=True)
-
+                        st.subheader(f"Connections for {gene['Symbol']} ({gene['ID']})")
+                        approvals = store.conn.execute("""
+                            MATCH (d:Drug)-[e:DRUG_TARGETS_GENE]->(g:Gene {id: $id})
+                            RETURN offset(id(e)), d.fda_approved
+                        """, {"id": gene["ID"]})
+                        render_target_sources(
+                            GraphTraversal(store).target_evidence(gene_id=gene["ID"]),
+                            key="gene_target_source", context_column=("FDA approved", dict(approvals.get_all())),
+                        )
                         result3 = store.conn.execute("""
-                            MATCH (g:Gene {symbol: $sym})-[e:GENE_ASSOCIATED_WITH_DISEASE]->(d:Disease)
+                            MATCH (g:Gene {id: $id})-[e:GENE_ASSOCIATED_WITH_DISEASE]->(d:Disease)
                             RETURN d.name, e.confidence, e.evidence_pmid
-                        """, {"sym": selected_symbol})
+                        """, {"id": gene["ID"]})
                         dis_rows = []
                         while result3.has_next():
                             r = result3.get_next()
@@ -333,15 +324,12 @@ def render_graph_explorer():
                         else:
                             st.info("No gene annotations found for this GO term.")
 
-                    elif entity_type == "Publication" and len(rows) > 0:
-                        pub_titles = [r["Title"] for r in rows if r.get("Title")]
-                        if not pub_titles:
-                            pub_titles = [rows[0].get("PMID", "unknown")]
-                        selected_pub = st.selectbox("Select publication to explore", pub_titles, key="pub_select") if len(pub_titles) > 1 else pub_titles[0]
-                        selected_pmid = next((r["PMID"] for r in rows if r.get("Title") == selected_pub), "")
+                    elif entity_type == "Publication":
+                        selected_pmid = _pick(rows, "Title", "publication", "PMID")["PMID"]
                         st.markdown("---")
-                        st.subheader(f"🔗 Entities mentioned in **PMID:{selected_pmid}**")
-
+                        st.subheader(f"Connections for PMID {selected_pmid}")
+                        linked = GraphTraversal(store).target_evidence(pmid=selected_pmid)
+                        render_target_sources(linked, key="publication_target_source")
                         pub_rows = []
                         for edge_type in [
                             "GENE_ASSOCIATED_WITH_DISEASE",
@@ -381,9 +369,15 @@ def render_graph_explorer():
                         if unique_rows:
                             st.markdown("**Referenced Entities:**")
                             st.dataframe(pd.DataFrame(unique_rows), use_container_width=True, hide_index=True)
-                        else:
+                        elif not linked:
                             st.info("No entity references found for this publication.")
 
+                elif entity_type == "Publication" and search_term.isdigit():
+                    linked = GraphTraversal(store).target_evidence(pmid=search_term)
+                    if linked:
+                        render_target_sources(linked, key="publication_target_source")
+                    else:
+                        st.info("No publication or linked targeting row found for this PMID.")
                 else:
                     st.info(f"No {entity_type} entities found matching '{search_term}'.")
         except Exception as e:

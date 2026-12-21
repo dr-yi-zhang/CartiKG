@@ -13,7 +13,7 @@ from typing import Optional
 import numpy as np
 
 from ..graph.kuzu_store import KuzuStore
-from ..graph.traversal import GraphTraversal
+from ..graph.traversal import GAP_COVERAGE_STATUS, GraphTraversal
 from ..data.druggable_gaps import get_gap_annotation
 from ..llm.base import LLMBackend, MockBackend
 from ..llm.prompts import ANSWER_SYNTHESIS_SYSTEM, QUERY_PARSING_SYSTEM
@@ -23,11 +23,20 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class EvidencePath:
-    """A single reasoning path through the KG."""
+    """A KG path; score is descriptive retrieval support, not probability.
+
+    Drug candidates retain their production within-family rank separately.
+    """
     path: list[dict]  # list of (node, edge, node, edge, ...)
     score: float
     evidence_sentences: list[str] = field(default_factory=list)
     pmids: list[str] = field(default_factory=list)
+    ranking_family: str = "context"
+    rank: Optional[int] = None
+    rank_score: Optional[float] = None
+    ranking_components: dict = field(default_factory=dict)
+    score_version: str = "context_retrieval_v1"
+    target_evidence: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -52,8 +61,9 @@ class GraphRAG:
         vector_store=None,
         embedder=None,
         llm: Optional[LLMBackend] = None,
+        *, include_target_evidence: bool = False,
     ):
-        self.traversal = GraphTraversal(store)
+        self.traversal = GraphTraversal(store, include_target_evidence=include_target_evidence)
         self.vector_store = vector_store
         self.embedder = embedder
         self.llm = llm or MockBackend()
@@ -80,6 +90,10 @@ class GraphRAG:
         else:
             answer = self._format_results(question, paths, intent)
 
+        # Records are tagged by family; this concatenation is not a combined rank.
+        answer.raw_results = (
+            graph_results["drug_disease_paths"] + graph_results["pathway_paths"]
+        )
         return answer
 
     def _apply_intent_overrides(self, intent: dict, overrides: dict) -> dict:
@@ -138,6 +152,8 @@ class GraphRAG:
 
         # Detect query type
         if any(w in q for w in (
+            "coverage gap", "no recorded targeting edge", "without recorded targeting edge",
+            # Retain historical input phrasings; output is always graph-scoped.
             "druggable gap", "druggable gaps", "no known drug", "no known targeting drug",
             "without known drug", "without known targeting drug", "lack known drug",
             "lack known targeting drug", "lacking known drug", "no drug", "undrugged",
@@ -313,10 +329,11 @@ class GraphRAG:
 
     def _build_evidence_paths(self, graph_results: dict, chunks: list[dict],
                               intent: dict) -> list[EvidencePath]:
-        """Build and rank evidence paths from graph + vector results.
+        """Build evidence paths, preserving each production drug-ranking family.
 
-        Applies query-type-aware boosting so the most relevant path category
-        for the user's intent is ranked first.
+        Context paths retain intent-aware retrieval ordering. Primary two-hop
+        and secondary pathway candidates are never confidence/FDA-rescored or
+        mixed into a cross-family numerical ranking.
         """
         query_type = intent.get("query_type", "drug_repurposing")
 
@@ -337,9 +354,6 @@ class GraphRAG:
             evidence = ddp.get("evidence_sentences", [])
             pmids = ddp.get("evidence_pmids", [])
             score = ddp.get("target_confidence", 0.5)
-            if ddp.get("fda_approved"):
-                score *= 1.5
-            score *= b["drug_disease"]
 
             paths.append(EvidencePath(
                 path=[{"node": ddp.get("drug_name", "?"), "type": "Drug"},
@@ -350,6 +364,12 @@ class GraphRAG:
                 score=score,
                 evidence_sentences=evidence[:3],
                 pmids=pmids,
+                ranking_family="2hop_primary",
+                rank=ddp.get("rank"),
+                rank_score=ddp.get("rank_score"),
+                ranking_components=ddp.get("ranking_components", {}),
+                score_version=ddp.get("score_version", "unversioned"),
+                target_evidence=ddp.get("target_evidence", []),
             ))
 
         for pw in graph_results.get("pathway_paths", []):
@@ -359,7 +379,7 @@ class GraphRAG:
             drug_target = drug_targets[0] if drug_targets else "?"
             disease_gene = disease_genes[0] if disease_genes else "?"
             pathway_name = pathways[0] if pathways else "?"
-            score = pw.get("target_confidence", 0.5) * b["pathway"]
+            score = pw.get("target_confidence", 0.5)
             paths.append(EvidencePath(
                 path=[{"node": pw.get("drug_name", "?"), "type": "Drug"},
                       {"edge": "targets", "detail": ", ".join(drug_targets[:5])},
@@ -372,6 +392,12 @@ class GraphRAG:
                       {"node": "osteoarthritis", "type": "Disease"}],
                 score=score,
                 pmids=[],
+                ranking_family="3hop_secondary",
+                rank=pw.get("rank"),
+                rank_score=None,
+                ranking_components=pw.get("ranking_components", {}),
+                score_version=pw.get("score_version", "unversioned"),
+                target_evidence=pw.get("target_evidence", []),
             ))
 
         for ga in graph_results.get("gene_disease_assocs", []):
@@ -392,8 +418,8 @@ class GraphRAG:
             pmid = gap.get("pmid", "")
             evidence = gap.get("evidence", "")
             paths.append(EvidencePath(
-                path=[{"node": gap.get("symbol", "?"), "type": "Gene (no drug)"},
-                      {"edge": "associated_with (no targeting drug)"},
+                path=[{"node": gap.get("symbol", "?"), "type": "Gene (graph coverage gap)"},
+                      {"edge": f"associated_with ({GAP_COVERAGE_STATUS})"},
                       {"node": "osteoarthritis", "type": "Disease"}],
                 score=score,
                 evidence_sentences=[evidence] if evidence else [],
@@ -412,6 +438,7 @@ class GraphRAG:
                     score=score,
                     evidence_sentences=[],
                     pmids=[],
+                    target_evidence=d.get("target_evidence", []),
                 ))
 
         # --- Seed-gene-specific paths ---
@@ -472,14 +499,26 @@ class GraphRAG:
         # Paths that mention a seed gene get a bonus
         if seed_genes:
             for p in paths:
+                if p.ranking_family != "context":
+                    continue
                 for step in p.path:
                     node_name = str(step.get("node", "")).upper()
                     if node_name in seed_genes:
                         p.score *= 3.0
                         break
 
-        paths.sort(key=lambda p: p.score, reverse=True)
-        return paths[:30]
+        primary = [p for p in paths if p.ranking_family == "2hop_primary"]
+        secondary = [p for p in paths if p.ranking_family == "3hop_secondary"]
+        context = sorted(
+            (p for p in paths if p.ranking_family == "context"),
+            key=lambda p: p.score, reverse=True,
+        )
+        # Separate display groups, with original traversal order inside each.
+        if query_type == "drug_repurposing":
+            return primary[:10] + secondary[:10] + context[:10]
+        if query_type == "pathway_analysis":
+            return secondary[:10] + primary[:10] + context[:10]
+        return context[:10] + primary[:10] + secondary[:10]
 
     def _llm_synthesize(self, question: str, paths: list[EvidencePath],
                         intent: dict) -> Answer:
@@ -494,9 +533,12 @@ class GraphRAG:
             evidence = "; ".join(p.evidence_sentences[:2]) if p.evidence_sentences else "N/A"
             pmids = ", ".join(f"PMID:{pmid}" for pmid in p.pmids[:3]) if p.pmids else "N/A"
             path_summaries.append(
-                f"Path {i+1} (score={p.score:.3f}): {path_str}\n"
+                f"Path {i+1} (family={p.ranking_family}, within-family rank={p.rank}, "
+                f"rank_score={p.rank_score}, descriptive path score={p.score:.3f}, "
+                f"score_version={p.score_version}, components={p.ranking_components}): {path_str}\n"
                 f"  Evidence: {evidence}\n"
                 f"  Sources: {pmids}"
+                + (" (gene-disease step only, not drug targeting)" if p.ranking_family == "2hop_primary" else "")
             )
 
         context = "\n\n".join(path_summaries) if path_summaries else "No paths found in the knowledge graph."
@@ -506,20 +548,29 @@ Question: {question}
 
 Query intent: {json.dumps(intent, default=str)}
 
-Ranked Evidence Paths from the Cartilage Knowledge Graph:
+Evidence Paths from the Cartilage Knowledge Graph (separate ranking families):
 {context}
 
 Synthesize a scientific analysis answering the question. For each drug or gene candidate:
 1. State the mechanistic rationale
 2. Cite PMID sources using [PMID:XXXXX] format — ONLY cite PMIDs that appear in the "Sources:" lines above. If a path shows "Sources: N/A", you MUST state "no specific citation available" for that claim rather than inventing a PMID.
-3. Rate evidence strength (Strong/Moderate/Weak)
+3. Describe support without interpreting scores as calibrated probabilities or efficacy
 4. Note limitations
+
+Preserve the primary 2-hop ranking and secondary pathway ranking separately.
+Never construct a combined ranking or infer efficacy from graph retrieval.
+Coverage gaps mean "no recorded targeting edge in current graph", not that no drugs exist.
 
 CRITICAL RULE: You MUST NOT fabricate, guess, or hallucinate PMID citations. Only use PMIDs explicitly listed in the evidence paths above. Fabricating citations is scientific misconduct. If no PMID is provided for a claim, write "[PMID: not available]" to indicate the evidence lacks specific citation."""
 
         try:
             response = self.llm.generate(
-                system_prompt=ANSWER_SYNTHESIS_SYSTEM,
+                system_prompt=ANSWER_SYNTHESIS_SYSTEM + (
+                    "\nRanking constraints take precedence over generic evidence-strength ordering: "
+                    "preserve the supplied primary 2-hop and secondary pathway ranks separately; "
+                    "no combined ranking. Scores are not calibrated probabilities or efficacy. "
+                    f"Coverage gaps mean {GAP_COVERAGE_STATUS}, not that no drugs exist."
+                ),
                 user_prompt=user_prompt,
                 temperature=0.3,
                 max_tokens=4096,
@@ -527,7 +578,7 @@ CRITICAL RULE: You MUST NOT fabricate, guess, or hallucinate PMID citations. Onl
             return Answer(
                 question=question,
                 summary=response.text,
-                paths=paths[:15],
+                paths=paths,
                 raw_results=[],
                 has_llm=True,
                 tokens_used=response.tokens_used,
@@ -548,29 +599,48 @@ CRITICAL RULE: You MUST NOT fabricate, guess, or hallucinate PMID citations. Onl
             lines.append("No results found in the knowledge graph.")
             return Answer(question=question, summary="\n".join(lines), paths=[], raw_results=[], intent=intent)
 
-        lines.append("## Top Candidates\n")
-        for i, p in enumerate(paths[:10]):
+        lines.append("Scores describe graph support; they are not calibrated probabilities or efficacy.\n")
+        if intent.get("query_type") == "druggable_gap":
+            lines.append(f"Graph coverage gaps: {GAP_COVERAGE_STATUS}.\n")
+        family_labels = {
+            "2hop_primary": "Primary 2-hop Candidates",
+            "3hop_secondary": "Secondary Pathway Candidates (historical 3-hop; four graph edges)",
+            "context": "Supporting Context",
+        }
+        previous_family = None
+        for i, p in enumerate(paths):
+            if p.ranking_family != previous_family:
+                lines.append(f"## {family_labels[p.ranking_family]}\n")
+                previous_family = p.ranking_family
             path_str = " → ".join(
                 s for s in (step.get("node") or step.get("edge") or "" for step in p.path) if s
             )
-            lines.append(f"{i+1}. **Score: {p.score:.3f}** — {path_str}")
+            if p.ranking_family == "2hop_primary" and p.rank_score is not None:
+                score_label = f"Composite rank score: {p.rank_score:.3f}; path score: {p.score:.3f}"
+            elif p.ranking_family == "3hop_secondary":
+                breadth = p.ranking_components.get("unique_pathway_breadth", "?")
+                score_label = f"Pathway breadth: {breadth}; path score: {p.score:.3f}"
+            else:
+                score_label = f"Descriptive retrieval score: {p.score:.3f}"
+            lines.append(f"{p.rank or i+1}. **{score_label}** - {path_str}")
             for ev in p.evidence_sentences[:2]:
                 lines.append(f"   > {ev}")
             if p.pmids:
-                lines.append(f"   Sources: {', '.join(p.pmids)}")
+                label = "Gene-disease sources" if p.ranking_family == "2hop_primary" else "Sources"
+                lines.append(f"   {label}: {', '.join(p.pmids)}")
             lines.append("")
 
         return Answer(
             question=question,
             summary="\n".join(lines),
-            paths=paths[:10],
+            paths=paths,
             raw_results=[],
             intent=intent,
         )
 
     def generate_hypotheses(self, disease_name: str = "osteoarthritis",
                             limit: int = 50) -> list[dict]:
-        """Generate drug repurposing hypotheses for druggable gaps."""
+        """Generate hypotheses for genes with no recorded targeting edge in current graph."""
         if limit <= 0:
             return []
 
@@ -585,6 +655,7 @@ CRITICAL RULE: You MUST NOT fabricate, guess, or hallucinate PMID citations. Onl
             hyp = {
                 "rank": rank,
                 "gene_symbol": symbol,
+                "coverage_status": GAP_COVERAGE_STATUS,
                 "gene_name": gap.get("gene_name", ""),
                 "category": annotation.get("category", "Uncategorized"),
                 "disease_association_confidence": gap.get("confidence", 0),

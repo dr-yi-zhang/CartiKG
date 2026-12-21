@@ -19,8 +19,7 @@ DRUG_KEY_SYNONYMS: dict[str, str] = {
     "curcuminoids": "curcumin",
 }
 
-# Known chondrogenic / OA-therapeutic compounds that may not have DrugBank
-# entries but have extensive literature support for OA drug repurposing.
+# Historical named-compound prior, consulted ONLY by opt-in legacy ranking.
 CHONDROGENIC_COMPOUNDS: set[str] = {
     "kartogenin", "kgn",
     "curcumin",
@@ -31,6 +30,42 @@ CHONDROGENIC_COMPOUNDS: set[str] = {
     "polydatin",
     "doxycycline",
 }
+
+RANK_SCORE_VERSION = "2hop_composite_v2"
+LEGACY_RANK_SCORE_VERSION = "2hop_composite_legacy_v1"
+PATHWAY_SCORE_VERSION = "3hop_pathway_lexicographic_v1"
+GAP_COVERAGE_STATUS = "no recorded targeting edge in current graph"
+PATH_SCORE_DESCRIPTION = (
+    "Maximum target-edge score * disease-association-edge score; "
+    "descriptive path score, not calibrated probability or efficacy."
+)
+RANKING_EXPORT_COLUMNS = (
+    "rank", "ranking_family", "drug_name", "canonical_drug", "drug_id", "generic_name",
+    "rank_score", "target_confidence", "unique_gene_breadth", "backing", "backing_source",
+    "drugbank_backed", "fda_approved", "legacy_named_prior_applied", "path_count",
+    "capped_path_count", "path_weight", "unique_pathway_breadth", "best_path_score",
+    "gene_symbols", "gene_names", "target_actions", "drug_targets", "disease_genes",
+    "pathways", "evidence_pmids", "evidence_sentences", "ranking_components",
+    "score_version", "ranking_rule", "path_score_description",
+)
+
+
+def ranking_export_rows(rows: list[dict]) -> list[dict]:
+    """Flatten production ranking records for consistent UI/script CSV exports.
+
+    The secondary pathway ranking is lexicographic, so its scalar rank_score
+    is empty. Its components and within-family rank fully describe the order.
+    """
+    exports = []
+    for row in rows:
+        exported = dict(row)
+        exported.update(row.get("ranking_components", {}))
+        exported = {key: exported.get(key) for key in RANKING_EXPORT_COLUMNS}
+        for key, value in exported.items():
+            if isinstance(value, (list, dict)):
+                exported[key] = json.dumps(value, ensure_ascii=False, sort_keys=True)
+        exports.append(exported)
+    return exports
 
 # Entities that the LLM misclassified as "Drug" but are actually endogenous
 # metabolites, physical interventions, toxins, or overly generic descriptions.
@@ -103,8 +138,24 @@ def _is_valid_gene_symbol(symbol: str) -> bool:
 class GraphTraversal:
     """Executes multi-hop path queries on the CartiKG knowledge graph."""
 
-    def __init__(self, store: KuzuStore):
+    def __init__(self, store: KuzuStore, *, include_target_evidence: bool = False):
+        self.include_target_evidence = include_target_evidence
         self.store = store
+
+    def target_evidence(self, *, drug_id=None, gene_id=None, pmid=None, offsets=None):
+        """Inspect retrospective sources, independently of ranking and disease citations."""
+        from .target_evidence import target_evidence
+
+        return target_evidence(self.store.conn, drug_id=drug_id, gene_id=gene_id,
+                               pmid=pmid, offsets=offsets)
+
+    def _attach_targets(self, rows):
+        if not self.include_target_evidence or not rows:
+            return
+        offsets = {i for row in rows for i in row["_target_offsets"]}
+        links = {r["target_offset"]: r for r in self.target_evidence(offsets=offsets)}
+        for row in rows:
+            row["target_evidence"] = [links[i] for i in sorted(row.pop("_target_offsets"))]
 
     def find_drugs_targeting_gene(self, gene_symbol: str, fda_only: bool = True) -> list[dict]:
         """Find all drugs that target a given gene."""
@@ -113,6 +164,7 @@ class GraphTraversal:
             MATCH (d:Drug)-[e:DRUG_TARGETS_GENE]->(g:Gene {{symbol: $symbol}})
             {fda_filter}
             RETURN d.id, d.name, d.generic_name, d.fda_approved, e.action, e.confidence
+                   {", offset(id(e))" if self.include_target_evidence else ""}
             ORDER BY e.confidence DESC
         """, {"symbol": gene_symbol})
         rows = []
@@ -122,6 +174,9 @@ class GraphTraversal:
                 "drug_id": row[0], "drug_name": row[1], "generic_name": row[2],
                 "fda_approved": row[3], "action": row[4], "confidence": row[5],
             })
+            if self.include_target_evidence:
+                rows[-1]["_target_offsets"] = [row[6]]
+        self._attach_targets(rows)
         return rows
 
     def find_genes_associated_with_disease(self, disease_name: str) -> list[dict]:
@@ -147,8 +202,10 @@ class GraphTraversal:
         disease_name: str,
         max_hops: int = 3,
         fda_only: bool = False,
+        *,
+        legacy_ranking: bool = False,
     ) -> list[dict]:
-        """Find drugs that could treat a disease through multi-hop paths.
+        """Rank drugs connected to a disease by two-edge graph paths.
 
         Path: Drug -> Gene (target) -> Disease (associated)
 
@@ -156,8 +213,16 @@ class GraphTraversal:
         a drug targeting GENE:7315 (MMP13) can traverse through GENE:3 (MMP13)
         if both share the same gene symbol, resolving the deduplication issue.
 
-        Returns one entry per unique drug, grouped by drug
-        with aggregated gene targets and evidence.
+        Rank = unique gene breadth * backing * sqrt(min(path_count, 50)).
+        Backing priority: DrugBank+FDA 2, DrugBank 1.5, FDA 1.3, else 1.
+        Opt-in legacy_ranking uses the historical named-compound factor 1.4
+        only when none of the preceding backing conditions applies.
+        Equal scores sort by canonical drug key. target_confidence remains
+        the descriptive best edge-score product, not a calibrated probability.
+
+        max_hops is retained for call compatibility; this method always uses
+        the two-edge route. The separate pathway method supplies the secondary
+        route, historically called "3-hop" (four graph edges).
         """
         fda_filter = "AND d.fda_approved = true" if fda_only else ""
         result = self.store.conn.execute(f"""
@@ -171,7 +236,10 @@ class GraphTraversal:
                    g.symbol, g.name,
                    t.action, t.confidence AS target_conf,
                    a.confidence AS assoc_conf, a.evidence_pmid, a.evidence_sentence
-            ORDER BY t.confidence * a.confidence DESC
+                   {", offset(id(t))" if self.include_target_evidence else ""}
+            ORDER BY t.confidence * a.confidence DESC,
+                     lower(d.name), d.name, d.id, g.symbol, g.id, g2.id,
+                     dis.id, a.evidence_pmid, a.evidence_sentence, t.action
             LIMIT 15000
         """, {"disease_name": disease_name})
 
@@ -202,8 +270,8 @@ class GraphTraversal:
             score = target_conf * assoc_conf
 
             dd = drug_data[drug_key]
-            dd["drug_id"] = row[0]
-            dd["generic_name"] = dd.get("generic_name") or (row[2] or "")
+            dd["drug_id"] = min(dd.get("drug_id", row[0]), row[0])
+            dd["generic_name"] = min(filter(None, (dd.get("generic_name"), row[2])), default="")
             dd["fda_approved"] = dd.get("fda_approved") or row[3]
             dd["display_names"][raw_name] = dd["display_names"].get(raw_name, 0) + 1
             if gene_symbol:
@@ -217,6 +285,8 @@ class GraphTraversal:
             if row[10]:
                 dd["evidences"].append(row[10])
             dd["path_count"] += 1
+            if self.include_target_evidence:
+                dd.setdefault("_target_offsets", set()).add(row[11])
             dd["best_score"] = max(dd["best_score"], score)
 
         # Query DrugBank-backed drugs for quality scoring (single query, all drugs)
@@ -227,35 +297,39 @@ class GraphTraversal:
         """)
         drugbank_drugs: set[str] = set()
         while db_result.has_next():
-            drugbank_drugs.add(db_result.get_next()[0])
+            drugbank_drugs.add(_drug_group_key(db_result.get_next()[0] or ""))
 
-        def _drug_quality(drug_key: str, dd: dict) -> float:
-            """Composite quality score: gene breadth * evidence backing."""
+        def _ranking_components(drug_key: str, dd: dict) -> dict:
+            """Expose the inputs to the composite, not a probability estimate."""
             n_genes = len(dd["genes"])
             n_paths = dd["path_count"]
-            # DrugBank backing = strong signal of genuine drug status
             has_db = drug_key in drugbank_drugs
-            has_fda = dd.get("fda_approved", False)
-            # Known chondrogenic / OA-therapeutic compound with literature support
-            is_chondrogenic = drug_key in CHONDROGENIC_COMPOUNDS
+            has_fda = bool(dd.get("fda_approved", False))
             if has_db and has_fda:
-                backing = 2.0
+                backing, backing_source = 2.0, "drugbank+fda"
             elif has_db:
-                backing = 1.5
+                backing, backing_source = 1.5, "drugbank"
             elif has_fda:
-                backing = 1.3
-            elif is_chondrogenic:
-                backing = 1.4  # Literature-supported OA compound
+                backing, backing_source = 1.3, "fda"
+            elif legacy_ranking and drug_key in CHONDROGENIC_COMPOUNDS:
+                backing, backing_source = 1.4, "legacy_named_prior"
             else:
-                backing = 1.0
-            # Evidence weight: sqrt of path count (cap at 50 to limit noise inflation)
-            evidence_w = min(n_paths, 50) ** 0.5
-            return n_genes * backing * evidence_w
+                backing, backing_source = 1.0, "none"
+            return {
+                "unique_gene_breadth": n_genes,
+                "backing": backing,
+                "backing_source": backing_source,
+                "drugbank_backed": has_db,
+                "fda_approved": has_fda,
+                "legacy_named_prior_applied": backing_source == "legacy_named_prior",
+                "path_count": n_paths,
+                "capped_path_count": min(n_paths, 50),
+                "path_weight": min(n_paths, 50) ** 0.5,
+            }
 
-        # Convert to sorted list, ranked by quality score
         rows = []
-        for drug_key, dd in sorted(drug_data.items(),
-                                     key=lambda x: -_drug_quality(x[0], x[1])):
+        for drug_key, dd in drug_data.items():
+            components = _ranking_components(drug_key, dd)
             # Pick best display name
             display_names = dd.pop("display_names")
             best_name = _pick_display_name(display_names)
@@ -263,6 +337,14 @@ class GraphTraversal:
             rows.append({
                 "drug_id": dd.pop("drug_id"),
                 "drug_name": canonical,
+                "canonical_drug": drug_key,
+                "ranking_family": "2hop_primary",
+                **({"_target_offsets": dd["_target_offsets"]} if self.include_target_evidence else {}),
+                "rank_score": components["unique_gene_breadth"] * components["backing"] * components["path_weight"],
+                "ranking_components": components,
+                "score_version": LEGACY_RANK_SCORE_VERSION if legacy_ranking else RANK_SCORE_VERSION,
+                "ranking_rule": "rank_score DESC, canonical_drug ASC",
+                "path_score_description": PATH_SCORE_DESCRIPTION,
                 "generic_name": dd.pop("generic_name"),
                 "fda_approved": dd.pop("fda_approved"),
                 "gene_symbols": sorted(dd.pop("genes")),
@@ -273,13 +355,21 @@ class GraphTraversal:
                 "evidence_pmids": sorted(dd.pop("pmids")),
                 "evidence_sentences": dd.pop("evidences")[:5],
             })
+        rows.sort(key=lambda row: (-row["rank_score"], row["canonical_drug"]))
+        for rank, row in enumerate(rows, 1):
+            row["rank"] = rank
+        self._attach_targets(rows)
         return rows
 
     def multi_hop_pathway_path(self, disease_name: str, fda_only: bool = False) -> list[dict]:
-        """Find drugs via 3-hop: Drug -> Gene -> Pathway <- Gene -> Disease.
+        """Secondary route: Drug -> Gene -> Pathway <- Gene -> Disease.
 
         This identifies drugs whose targets share pathways with disease-associated genes.
-        Results are aggregated per drug with unique pathway and gene connections.
+        Historically called "3-hop", this pattern contains four graph edges.
+        Preserve the original lexicographic order: unique pathway breadth DESC,
+        best target/association score product DESC, then canonical drug ASC.
+        rank_score is None: no scalar composite or combined two/three-hop rank
+        is defined. target_confidence is descriptive, not calibrated probability.
         """
         fda_filter = "AND d.fda_approved = true" if fda_only else ""
         result = self.store.conn.execute(f"""
@@ -294,7 +384,9 @@ class GraphTraversal:
                    g1.symbol AS drug_target, g2.symbol AS disease_gene,
                    pw.name AS pathway_name,
                    t.confidence, a.confidence
-            ORDER BY t.confidence * a.confidence DESC
+                   {", offset(id(t))" if self.include_target_evidence else ""}
+            ORDER BY t.confidence * a.confidence DESC,
+                     lower(d.name), d.name, d.id, g1.id, g2.id, pw.id, dis.id
             LIMIT 50000
         """, {"disease_name": disease_name})
 
@@ -319,8 +411,8 @@ class GraphTraversal:
                 score = target_conf * assoc_conf
 
                 dd = drug_data[drug_key]
-                dd["drug_id"] = row[0]
-                dd["generic_name"] = dd.get("generic_name") or (row[2] or "")
+                dd["drug_id"] = min(dd.get("drug_id", row[0]), row[0])
+                dd["generic_name"] = min(filter(None, (dd.get("generic_name"), row[2])), default="")
                 dd["fda_approved"] = dd.get("fda_approved") or row[3]
                 dd["display_names"][raw_name] = dd["display_names"].get(raw_name, 0) + 1
                 if drug_target:
@@ -330,16 +422,30 @@ class GraphTraversal:
                 if pathway:
                     dd["pathways"].add(pathway)
                 dd["path_count"] += 1
+                if self.include_target_evidence:
+                    dd.setdefault("_target_offsets", set()).add(row[9])
                 dd["best_score"] = max(dd["best_score"], score)
 
             rows = []
             for drug_key, dd in sorted(drug_data.items(),
-                                         key=lambda x: (-len(x[1]["pathways"]), -x[1]["best_score"])):
+                                         key=lambda x: (-len(x[1]["pathways"]), -x[1]["best_score"], x[0])):
                 best_name = _pick_display_name(dd.pop("display_names"))
                 canonical = CANONICAL_DRUG_NAMES.get(best_name.lower(), best_name)
                 rows.append({
                     "drug_id": dd.pop("drug_id"),
                     "drug_name": canonical,
+                    "canonical_drug": drug_key,
+                    "ranking_family": "3hop_secondary",
+                    **({"_target_offsets": dd["_target_offsets"]} if self.include_target_evidence else {}),
+                    "rank": len(rows) + 1,
+                    "rank_score": None,
+                    "ranking_components": {
+                        "unique_pathway_breadth": len(dd["pathways"]),
+                        "best_path_score": dd["best_score"],
+                    },
+                    "score_version": PATHWAY_SCORE_VERSION,
+                    "ranking_rule": "unique_pathway_breadth DESC, best_path_score DESC, canonical_drug ASC",
+                    "path_score_description": PATH_SCORE_DESCRIPTION,
                     "generic_name": dd.pop("generic_name"),
                     "fda_approved": dd.pop("fda_approved"),
                     "drug_targets": sorted(dd.pop("drug_targets")),
@@ -348,13 +454,16 @@ class GraphTraversal:
                     "target_confidence": dd.pop("best_score"),
                     "path_count": dd.pop("path_count"),
                 })
+            self._attach_targets(rows)
             return rows
         except Exception:
             return []
 
     def find_druggable_gaps(self, disease_name: str, limit: int = 50) -> list[dict]:
-        """Find disease-associated genes NOT targeted by any known drug (druggable gaps).
+        """Find genes with no recorded targeting edge in current graph.
 
+        The legacy method name is retained. This is a graph-coverage query,
+        not evidence of absence of drugs or of therapeutic tractability.
         Returns unique genes prioritized by disease evidence breadth and PPI degree.
         Filters out LLM-misclassified non-gene entities (SNP IDs, miRNAs, generic terms).
         Normalizes gene symbols to HGNC-approved names.
@@ -403,6 +512,7 @@ class GraphTraversal:
             candidate = {
                 "gene_id": row[0], "symbol": symbol, "gene_name": row[2],
                 "confidence": row[3], "pmid": row[4], "evidence": row[5],
+                "coverage_status": GAP_COVERAGE_STATUS,
             }
             current = candidates.get(sym_key)
             candidate_conf = float(candidate.get("confidence", 0) or 0)
@@ -584,7 +694,7 @@ def _pick_display_name(display_names: dict[str, int]) -> str:
         case_score = 2 if (has_upper and has_lower) else (1 if has_lower else 0)
         return (case_score, display_names[name])
 
-    return max(display_names, key=_score)
+    return min(display_names, key=lambda name: (-_score(name)[0], -_score(name)[1], name.lower(), name))
 
 
 def _result_to_list(result, keys: list[str]) -> list[dict]:

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cartikg"
-version = "0.1.1"
+version = "0.2.0"
 description = "Cartilage Knowledge Graph + LLM Reasoning Engine for OA Drug Repurposing"
 readme = "README.md"
 license = {text = "MIT"}
@@ -23,7 +23,7 @@ classifiers = [
 ]
 
 dependencies = [
-    "kuzu>=0.6.0",
+    "kuzu==0.11.3",
     "networkx>=3.0",
     "numpy>=1.24",
     "biopython>=1.83",
@@ -38,7 +38,7 @@ dependencies = [
 [project.optional-dependencies]
 cloud = ["anthropic>=0.30", "groq>=0.8", "openai>=1.0"]
 local = ["llama-cpp-python>=0.2"]
-ui = ["streamlit>=1.30"]
+ui = ["streamlit>=1.36"]
 embeddings = ["lancedb>=0.6", "sentence-transformers>=2.2", "pyarrow>=14.0"]
 full = ["cartikg[cloud,local,ui,embeddings]", "drugbank-xml-parser>=0.1"]
 dev = ["cartikg[full]", "pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.3"]
@@ -50,7 +50,7 @@ cartikg = "cartikg.cli.main:cli"
 where = ["src"]
 
 [tool.setuptools.package-data]
-cartikg = ["assets/*.png"]
+cartikg = ["assets/*.png", "data/target_sources_v1.csv", "data/target_sources_v1.json"]
 
 [tool.ruff]
 line-length = 100

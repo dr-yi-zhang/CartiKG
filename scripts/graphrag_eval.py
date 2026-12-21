@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GraphRAG answer quality evaluation benchmark.
+"""GraphRAG retrieval coverage benchmark (not factual answer accuracy).
 
 Evaluates CartiKG's GraphRAG engine against curated benchmark questions
 across five query types: drug repurposing, target discovery, mechanism explanation,
@@ -227,6 +227,9 @@ def evaluate_graphrag(
             "query_type": qa.query_type,
             "difficulty": qa.difficulty,
             "paths_found": len(answer.paths),
+            "unprompted_entity_recall": metrics["unprompted_entity_recall"],
+            "unprompted_expected": metrics["unprompted_expected"],
+            "evidence_pmids": metrics["evidence_pmids"],
             "top_path_score": answer.paths[0].score if answer.paths else 0,
             "entity_recall": metrics["entity_recall"],
             "core_entity_recall": metrics["core_entity_recall"],
@@ -265,6 +268,9 @@ def evaluate_graphrag(
     pmids_cited_total = sum(r["pmids_cited"] for r in results)
     pmids_fabricated_total = sum(r["pmids_fabricated"] for r in results)
     pmids_from_evidence_total = sum(r["pmids_from_evidence"] for r in results)
+    distinct_pmids = len({p for row in results for p in row["evidence_pmids"]})
+    eligible = [r["unprompted_entity_recall"] for r in results if r["unprompted_entity_recall"] is not None]
+    unprompted_mean = sum(eligible) / len(eligible) if eligible else None
 
     mean_entity_recall = sum(entity_recalls) / len(entity_recalls)
     mean_core_entity_recall = sum(core_entity_recalls) / len(core_entity_recalls)
@@ -275,10 +281,13 @@ def evaluate_graphrag(
     print(f"  Mean entity recall:       {mean_entity_recall:.1%}")
     print(f"  Mean core entity recall:  {mean_core_entity_recall:.1%}")
     print(f"  Total PMIDs cited:        {pmids_cited_total}")
-    print(f"  PMIDs from evidence:      {pmids_from_evidence_total}")
+    print(f"  Question-PMID pairs:      {pmids_from_evidence_total}")
+    print(f"  Distinct evidence PMIDs:  {distinct_pmids}")
+    if eligible:
+        print(f"  Unprompted entity recall: {unprompted_mean:.1%} (n={len(eligible)})")
     print(f"  PMIDs fabricated:         {pmids_fabricated_total}")
     print(f"  Mean paths per query:     {mean_paths:.1f}")
-    print(f"  Mean answer quality:      {mean_quality:.1f}/5.0")
+    print(f"  Mean heuristic score:      {mean_quality:.1f}/5.0")
     print(f"  Queries with >=50% entity recall: {pass_count}/{len(results)}")
 
     # By difficulty
@@ -305,8 +314,8 @@ def evaluate_graphrag(
     # Summary
     print("\n" + "-" * 40)
     print("Summary Statistics:")
-    print(f"  GraphRAG correctly answers {pass_count}/{len(results)} queries with >=50% entity recall")
-    print(f"  Rule-based mode mean quality: {mean_quality:.1f}/5.0")
+    print(f"  {pass_count}/{len(results)} queries reach >=50% evidence entity coverage (not answer correctness)")
+    print(f"  Heuristic score: {mean_quality:.1f}/5.0")
     print(f"  Total PMIDs cited: {pmids_cited_total} | From evidence: {pmids_from_evidence_total} | Fabricated: {pmids_fabricated_total}")
     if pmids_fabricated_total > 0:
         all_fab = []
@@ -316,82 +325,71 @@ def evaluate_graphrag(
     print(f"  Average paths per query: {mean_paths:.1f}")
     print(f"  Average response time: {sum(r['elapsed_sec'] for r in results)/len(results):.2f}s")
 
-    # Save results
-    out_path = Path(__file__).parent / "graphrag_eval_results.json"
-    with open(out_path, "w") as f:
-        json.dump({
-            "aggregate": {
-                "benchmark": benchmark_label,
-                "llm_enabled": llm_enabled,
-                "llm_model": llm.model_name if llm_enabled else "graph-only",
-                "mean_entity_recall": mean_entity_recall,
-                "mean_core_entity_recall": mean_core_entity_recall,
-                "total_pmids_cited": pmids_cited_total,
-                "pmids_from_evidence": pmids_from_evidence_total,
-                "pmids_fabricated": pmids_fabricated_total,
-                "mean_paths": mean_paths,
-                "mean_quality": mean_quality,
-                "pass_at_50": pass_count,
-                "total_questions": len(results),
-            },
-            "per_question": results,
-        }, f, indent=2, default=str)
-    print(f"\nDetailed results saved to {out_path}")
-
-    return {"aggregate": {
+    aggregate = {
         "benchmark": benchmark_label,
+        "scoring": "path_fields_v2",
         "llm_enabled": llm_enabled,
         "llm_model": llm.model_name if llm_enabled else "graph-only",
         "mean_entity_recall": mean_entity_recall,
         "mean_core_entity_recall": mean_core_entity_recall,
+        "mean_unprompted_entity_recall": unprompted_mean,
+        "unprompted_question_count": len(eligible),
         "total_pmids_cited": pmids_cited_total,
         "pmids_from_evidence": pmids_from_evidence_total,
+        "distinct_evidence_pmids": distinct_pmids,
         "pmids_fabricated": pmids_fabricated_total,
         "mean_paths": mean_paths,
         "mean_quality": mean_quality,
         "pass_at_50": pass_count,
         "total": len(results),
-    }, "per_question": results}
+        "total_questions": len(results),
+    }
+    report = {"aggregate": aggregate, "per_question": results}
+    # Keep the submitted v1 snapshot intact.
+    out_path = Path(__file__).parent / "graphrag_eval_results_v2.json"
+    out_path.write_text(json.dumps(report, indent=2, default=str) + "\n", encoding="utf-8")
+    print(f"\nDetailed results saved to {out_path}")
+    return report
+
+
+def _contains(entity: str, text: str) -> bool:
+    name = " ".join(entity.casefold().split())
+    haystack = " ".join(text.casefold().split())
+    return bool(name and re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", haystack))
+
+
+def _supplied(entity: str, question: str) -> bool:
+    # Exclusions only: do not expand synonyms to generate evidence hits.
+    aliases = {"osteoarthritis": ("oa",), "il1b": ("il-1beta",)}
+    names = (entity, *aliases.get(entity.casefold().strip(), ()))
+    return any(_contains(name, question) for name in names)
 
 
 def score_answer(answer, qa: QAItem) -> dict:
-    """Score a GraphRAG answer against expected entities and citation quality."""
-    summary_lower = answer.summary.lower()
-
-    # Build comprehensive search text from all paths
-    all_path_text = summary_lower
+    """Measure literal coverage in path fields, never the question echo or generated prose."""
+    if not qa.expected_entities:
+        raise ValueError("Entity recall requires at least one expected label")
+    fields = []
     pmids_from_paths = set()
     for path in answer.paths:
         for step in path.path:
-            node = step.get("node", "")
-            detail = step.get("detail") or ""
-            all_path_text += f" {node.lower()} {detail.lower()}"
-        for pmid in (path.pmids or []):
-            all_path_text += f" {pmid}"
-            pmids_from_paths.add(pmid)
+            fields.extend(str(step.get(k) or "") for k in ("node", "detail"))
+        fields.extend((path.evidence_sentences or [])[:2])
+        pmids_from_paths.update(str(p) for p in (path.pmids or []) if p)
 
-    # Entity recall: fraction of expected entities found
-    entities_found = []
-    entities_missed = []
-    for entity in qa.expected_entities:
-        entity_lower = entity.lower()
-        if entity_lower in all_path_text:
-            entities_found.append(entity)
-        else:
-            entities_missed.append(entity)
+    def found(entity):
+        return any(_contains(entity, field) for field in fields if field)
 
-    entity_recall = len(entities_found) / len(qa.expected_entities) if qa.expected_entities else 1.0
-
+    entities_found = [e for e in qa.expected_entities if found(e)]
+    entities_missed = [e for e in qa.expected_entities if e not in entities_found]
+    entity_recall = len(entities_found) / len(qa.expected_entities)
     core_entities = qa.expected_core_entities or qa.expected_entities
-    core_entities_found = []
-    core_entities_missed = []
-    for entity in core_entities:
-        entity_lower = entity.lower()
-        if entity_lower in all_path_text:
-            core_entities_found.append(entity)
-        else:
-            core_entities_missed.append(entity)
-    core_entity_recall = len(core_entities_found) / len(core_entities) if core_entities else 1.0
+    core_entities_found = [e for e in core_entities if found(e)]
+    core_entities_missed = [e for e in core_entities if e not in core_entities_found]
+    core_entity_recall = len(core_entities_found) / len(core_entities)
+    unprompted = [e for e in qa.expected_entities if not _supplied(e, qa.question)]
+    unprompted_recall = (sum(e in entities_found for e in unprompted) / len(unprompted)
+                         if unprompted else None)
 
     # PMID citation detection via regex — find all [PMID:XXXXX] patterns in the answer
     cited_pmids = set(re.findall(r'\[PMID:\s*(\d+)\]', answer.summary))
@@ -431,6 +429,9 @@ def score_answer(answer, qa: QAItem) -> dict:
 
     return {
         "entity_recall": entity_recall,
+        "evidence_pmids": sorted(pmids_from_paths),
+        "unprompted_expected": unprompted,
+        "unprompted_entity_recall": unprompted_recall,
         "pmid_recall": None,  # deprecated — use citation metrics below
         "has_answer": has_answer,
         "answer_quality": quality,
@@ -465,7 +466,7 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--annotation-dir",
-        default=str(Path(__file__).resolve().parents[2] / "annotation" / "dual_annotation"),
+        default=str(Path(__file__).resolve().parents[1] / "benchmarks" / "dual_annotation"),
         help="Directory containing dual-annotation consensus files.",
     )
     args = parser.parse_args()

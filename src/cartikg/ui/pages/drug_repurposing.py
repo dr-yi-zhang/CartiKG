@@ -4,6 +4,8 @@ import streamlit as st
 import pandas as pd
 
 from ..state import get_kuzu_store, get_graphrag
+from ..target_sources import render_target_sources
+from ...graph.traversal import GAP_COVERAGE_STATUS, ranking_export_rows
 
 
 @st.cache_data(show_spinner=False)
@@ -19,9 +21,11 @@ def _load_disease_list() -> list[str]:
 
 def render_drug_repurposing():
     st.title("💊 Drug Repurposing Dashboard")
-    st.markdown("Identify FDA-approved drugs that could be repositioned for osteoarthritis treatment.")
 
     diseases = _load_disease_list()
+    if not diseases:
+        st.info("No disease nodes recorded in the current graph.")
+        return
     # Default to "osteoarthritis" if present, otherwise first item
     default_idx = diseases.index("osteoarthritis") if "osteoarthritis" in diseases else 0
 
@@ -36,70 +40,108 @@ def render_drug_repurposing():
     with col2:
         fda_filter = st.checkbox("FDA-approved only", value=True)
     with col3:
-        min_score = st.slider("Min confidence", 0.0, 1.0, 0.3, 0.05)
+        min_score = st.slider("Minimum descriptive path score", 0.0, 1.0, 0.3, 0.05)
 
     search_btn = st.button("🔍 Find Drug Candidates", type="primary")
 
+    legacy_ranking = st.checkbox("Legacy named-compound prior", value=False)
     if search_btn:
         with st.spinner("Running multi-hop graph analysis..."):
             try:
-                graphrag = get_graphrag(use_llm=False)
-                answer = graphrag.answer(
-                    f"Find all known drugs that could be repurposed for {disease}"
-                    + (" (FDA-approved only)" if fda_filter else "")
-                )
-
-                if answer.paths:
-                    rows = []
-                    for path in answer.paths:
-                        drug_name = ""
-                        gene = ""
-                        for step in path.path:
-                            if step.get("type") == "Drug":
-                                drug_name = step["node"]
-                            if step.get("type") == "Gene":
-                                gene = step["node"]
-                        if path.score >= min_score:
-                            rows.append({
-                                "Drug": drug_name,
-                                "Target Gene": gene,
-                                "Evidence Score": f"{path.score:.3f}",
-                                "Evidence": path.evidence_sentences[0][:100] + "..." if path.evidence_sentences else "",
-                                "PMID": ", ".join(path.pmids[:2]) if path.pmids else "",
-                            })
-
-                    if rows:
-                        df = pd.DataFrame(rows)
-                        st.dataframe(df, use_container_width=True, hide_index=True)
-
-                        st.markdown("---")
-                        st.subheader("📊 Summary Statistics")
-                        c1, c2, c3 = st.columns(3)
-                        with c1:
-                            st.metric("Total Candidates", len(rows))
-                        with c2:
-                            unique_drugs = len(set(r["Drug"] for r in rows))
-                            st.metric("Unique Drugs", unique_drugs)
-                        with c3:
-                            unique_genes = len(set(r["Target Gene"] for r in rows))
-                            st.metric("Unique Targets", unique_genes)
-                    else:
-                        st.warning("No candidates found above the confidence threshold. Try lowering the minimum score.")
-                else:
-                    st.warning("No results found. Ensure the KG is built: `cartikg build --demo`")
+                traversal = get_graphrag(use_llm=False).traversal
+                st.session_state["drug_rankings"] = {
+                    "disease": disease, "fda_only": fda_filter, "legacy": legacy_ranking,
+                    "primary": traversal.multi_hop_drug_to_disease(
+                        disease, fda_only=fda_filter, legacy_ranking=legacy_ranking,
+                    ),
+                    "secondary": traversal.multi_hop_pathway_path(disease, fda_only=fda_filter),
+                }
             except Exception as e:
+                st.session_state.pop("drug_rankings", None)
                 st.error(f"Analysis failed: {e}")
 
-    # Druggable gaps section
+    stored = st.session_state.get("drug_rankings")
+    if stored and (stored["disease"], stored["fda_only"], stored["legacy"]) == (
+        disease, fda_filter, legacy_ranking,
+    ):
+        primary_tab, secondary_tab = st.tabs(["Primary 2-hop", "Secondary pathway"])
+        for tab, family, suffix in (
+            (primary_tab, "primary", "2hop"), (secondary_tab, "secondary", "3hop"),
+        ):
+            with tab:
+                rows = [
+                    row for row in stored[family]
+                    if row["target_confidence"] >= min_score
+                ]
+                if not rows:
+                    st.info("No candidates meet the current graph filters.")
+                    continue
+                df = pd.DataFrame(ranking_export_rows(rows))
+                df["target_sources"] = [
+                    sum(bool(t["target_pmid"]) for t in row.get("target_evidence", [])) for row in rows
+                ]
+                columns = [
+                    "rank", "drug_name", "target_sources", "target_confidence", "path_count", "score_version",
+                ]
+                if family == "primary":
+                    columns[3:3] = ["rank_score", "unique_gene_breadth", "backing", "path_weight", "gene_symbols"]
+                else:
+                    columns[3:3] = ["unique_pathway_breadth", "drug_targets", "pathways"]
+                st.dataframe(
+                    df, use_container_width=True, hide_index=True,
+                    column_order=[column for column in columns if column in df],
+                    column_config={
+                        "rank": st.column_config.NumberColumn("Within-family Rank"),
+                        "target_sources": st.column_config.NumberColumn("Linked target rows"),
+                        "drug_name": st.column_config.TextColumn("Drug"),
+                        "rank_score": st.column_config.NumberColumn("Composite Rank Score", format="%.4f"),
+                        "target_confidence": st.column_config.NumberColumn("Descriptive Path Score", format="%.4f"),
+                        "score_version": st.column_config.TextColumn("Score Version"),
+                    },
+                )
+                st.download_button(
+                    "Download ranking CSV", data=df.to_csv(index=False).encode("utf-8"),
+                    file_name=f"cartikg_drug_ranking_{suffix}_{disease.replace(' ', '_')}.csv",
+                    mime="text/csv", key=f"download_{suffix}",
+                )
+                if rows[0].get("target_evidence"):
+                    choices = {f"#{row['rank']}  {row['drug_name']}": row for row in rows}
+                    selector = f"source_candidate_{suffix}"
+                    if st.session_state.get(selector) not in choices:
+                        st.session_state.pop(selector, None)
+                    chosen = choices[st.selectbox("Candidate sources", list(choices), key=selector)]
+                    render_target_sources(
+                        chosen["target_evidence"], key=f"target_source_{suffix}", ranked=True,
+                    )
+                    pmids = [p for p in chosen.get("evidence_pmids", []) if p.isdigit()]
+                    if pmids:
+                        st.markdown("**Gene-to-disease sources**")
+                        st.markdown(" · ".join(f"[{p}](https://pubmed.ncbi.nlm.nih.gov/{p}/)" for p in pmids))
+                    st.download_button(
+                        "Download target source index",
+                        data=pd.DataFrame(chosen["target_evidence"]).drop(
+                            columns=["target_excerpt"]
+                        ).to_csv(index=False).encode("utf-8"),
+                        file_name=f"cartikg_target_sources_{suffix}_rank{chosen['rank']}.csv",
+                        mime="text/csv", key=f"sources_download_{suffix}",
+                    )
+        st.caption(
+            "Primary rank: unique gene breadth × backing × sqrt(min(path count, 50)). "
+            "Secondary order: pathway breadth, then best path score; no combined rank. "
+            "The historical 3-hop pathway route contains four graph edges. "
+            "Path scores are descriptive edge-score products, not calibrated probabilities or efficacy."
+        )
+
+    # Graph coverage gaps; retain existing query and session keys.
     st.markdown("---")
-    st.subheader("🎯 Druggable Gaps")
-    st.markdown(f"Genes associated with **{disease}** that currently have no known drugs targeting them.")
+    st.subheader("Graph Coverage Gaps")
+    st.markdown(f"Genes associated with **{disease}** with **{GAP_COVERAGE_STATUS}**.")
 
     gap_limit = st.slider("Gap candidates", 10, 50, 50, 5)
 
-    gaps_btn = st.button("Find Druggable Gaps")
+    gaps_btn = st.button("Find Graph Coverage Gaps")
     if gaps_btn:
-        with st.spinner("Identifying druggable gaps..."):
+        with st.spinner("Identifying graph coverage gaps..."):
             try:
                 graphrag = get_graphrag(use_llm=False)
                 hypotheses = graphrag.generate_hypotheses(disease, limit=gap_limit)
@@ -109,7 +151,7 @@ def render_drug_repurposing():
                     "rows": hypotheses,
                 }
             except Exception as e:
-                st.error(f"Druggable gap analysis failed: {e}")
+                st.error(f"Graph coverage-gap analysis failed: {e}")
 
     stored_gaps = st.session_state.get("drug_gap_hypotheses")
     if (
@@ -124,6 +166,7 @@ def render_drug_repurposing():
                 gap_rows.append({
                     "Rank": h["rank"],
                     "Gene": h["gene_symbol"],
+                    "Coverage Status": h["coverage_status"],
                     "Category": h["category"],
                     "Gene Name": h["gene_name"],
                     "Disease Evidence Edges": h["disease_edge_count"],
@@ -170,10 +213,9 @@ def render_drug_repurposing():
                 mime="text/csv",
             )
             st.caption(
-                f"Showing the top {len(gap_df)} prioritized druggable gap candidates "
-                "returned by graph traversal. LLM confidence is not shown because it is poorly "
-                "calibrated for ranking; disease evidence edges and PPI degree provide the displayed "
-                "KG support metrics."
+                f"Top {len(gap_df)} graph coverage gaps: {GAP_COVERAGE_STATUS}. "
+                "This does not establish that drugs do not exist or that the genes are druggable. "
+                "Disease evidence edges and PPI degree are graph support metrics."
             )
         else:
-            st.info("No druggable gaps found for this disease. The KG may not have disease association data.")
+            st.info("No graph coverage gaps retrieved for this disease. Disease-association data may be absent.")

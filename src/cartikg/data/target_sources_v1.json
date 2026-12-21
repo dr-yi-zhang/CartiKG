@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "index_sha256": "486be6eb1b2c0b39545fa6e5bdc66b5bcaff1742ec9eb0a3c6d5cd6885e7c1d5",
+  "links": 1579,
+  "local_passages": 1576,
+  "pmids": 805,
+  "release": "v0.1.0",
+  "release_sha256": "5f0057ab6a0a1a62149926b91d0577258d29da0a3429048924f6bad48018b373",
+  "target_table_sha256": "716d704a9b229f63098484b5810fd33a755dfa6a88ea26671d6752fa7a43a6c6"
+}

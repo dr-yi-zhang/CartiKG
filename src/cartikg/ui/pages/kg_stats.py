@@ -4,6 +4,7 @@ import streamlit as st
 import pandas as pd
 
 from ..state import get_kuzu_store
+from ..target_sources import render_index_downloads
 
 
 def render_kg_stats():
@@ -49,6 +50,9 @@ def render_kg_stats():
         ).sort_values("Count", ascending=False)
         st.bar_chart(edge_df.set_index("Relationship Type"))
         st.dataframe(edge_df, use_container_width=True, hide_index=True)
+
+    if edge_data.get("DRUG_TARGETS_GENE"):
+        render_index_downloads(store)
 
     # Top genes by degree
     st.subheader("🔝 Top Connected Genes")

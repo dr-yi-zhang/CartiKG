@@ -9,7 +9,8 @@ import kuzu
 class KuzuStore:
     """Manages connection to the embedded Kuzu graph database."""
 
-    def __init__(self, db_path: Path):
+    def __init__(self, db_path: Path, *, read_only: bool = False):
+        self.read_only = read_only
         self.db_path = Path(db_path)
         self._db: Optional[kuzu.Database] = None
         self._conn: Optional[kuzu.Connection] = None
@@ -18,7 +19,7 @@ class KuzuStore:
     def db(self) -> kuzu.Database:
         if self._db is None:
             self.db_path.parent.mkdir(parents=True, exist_ok=True)
-            self._db = kuzu.Database(str(self.db_path))
+            self._db = kuzu.Database(str(self.db_path), read_only=self.read_only)
         return self._db
 
     @property
